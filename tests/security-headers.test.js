@@ -4,11 +4,12 @@ import * as db from '@/lib/db';
 import { resetRateLimits } from '@/lib/rate-limit';
 
 let registerPOST;
+let securityHeaders;
 
 beforeAll(async () => {
   ({ POST: registerPOST } = await import('@/app/api/auth/register/route'));
   const config = await import('../next.config.mjs');
-  expect(typeof config.default.headers).toBe('function');
+  securityHeaders = await config.default.headers();
 });
 
 beforeEach(async () => {
@@ -35,6 +36,12 @@ const expectedHeaders = (response) => {
 };
 
 describe('API security headers', () => {
+  it('allows Next.js bootstrap scripts without enabling eval outside development', () => {
+    const policy = securityHeaders[0].headers.find(({ key }) => key === 'Content-Security-Policy').value;
+    expect(policy).toContain("script-src 'self' 'unsafe-inline'");
+    expect(policy).not.toContain("'unsafe-eval'");
+  });
+
   it('sets baseline headers on validation errors', async () => {
     const response = await registerPOST(request({ name: 'X', email: 'not-an-email', password: 'weak' }));
     expect(response.status).toBe(400);

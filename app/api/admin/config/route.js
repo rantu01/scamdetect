@@ -3,6 +3,7 @@ import { requireAuth } from '@/lib/auth';
 import { checkRateLimit, clientKey } from '@/lib/rate-limit';
 import { errors } from '@/lib/errors';
 import * as db from '@/lib/db';
+import { redactConfigItem, redactConfigValue } from '@/lib/admin-config';
 
 export const GET = withErrorHandling(async (request) => {
   const limit = checkRateLimit(`admin-config:${clientKey(request)}`, { windowMs: 60_000, max: 60 });
@@ -11,11 +12,11 @@ export const GET = withErrorHandling(async (request) => {
   const params = request.nextUrl.searchParams;
   const key = params.get('key');
   const filter = key ? { key } : {};
-  const { items, total } = await Promise.all([
+  const [items, total] = await Promise.all([
     db.findMany('system_settings', { filter, sort: { key: 1 } }),
     db.count('system_settings', filter),
   ]);
-  return ok({ items, page: 1, limit: total, total });
+  return ok({ items: items.map(redactConfigItem), page: 1, limit: total, total });
 });
 
 export const POST = withErrorHandling(async (request) => {
@@ -27,7 +28,7 @@ export const POST = withErrorHandling(async (request) => {
     value: body.value ?? null,
     updatedAt: new Date(),
   });
-  return ok({ key: body.key, value: body.value ?? null }, 201);
+  return ok({ key: body.key, value: redactConfigValue(body.key, body.value) }, 201);
 });
 
 export const PATCH = withErrorHandling(async (request) => {
@@ -35,7 +36,7 @@ export const PATCH = withErrorHandling(async (request) => {
   const body = await request.json().catch(() => ({}));
   if (!body.key || typeof body.key !== 'string') throw errors.badRequest('Key is required');
   await db.updateOne('system_settings', { key: body.key }, { $set: { value: body.value ?? null, updatedAt: new Date() } });
-  return ok({ key: body.key, value: body.value ?? null });
+  return ok({ key: body.key, value: redactConfigValue(body.key, body.value) });
 });
 
 export const DELETE = withErrorHandling(async (request) => {

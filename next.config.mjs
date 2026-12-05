@@ -1,16 +1,14 @@
 /** @type {import('next').NextConfig} */
 const isProduction = process.env.NODE_ENV === 'production';
+const isDevelopment = process.env.NODE_ENV === 'development';
 
 const securityHeaders = [
   {
     key: 'Content-Security-Policy',
-    // Self-only origins for scripts, styles, fonts and connections; self-hosted
-    // Bengali fonts served from /fonts. Inline styles are allowed because
-    // Framer Motion injects animation styles at runtime (tracked as a known
-    // trade-off in docs/security.md). Inline scripts are not used.
+    // Next.js emits inline bootstrap scripts. Keep eval limited to development.
     value: [
       "default-src 'self'",
-      "script-src 'self'",
+      `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ''}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data:",
       "font-src 'self'",

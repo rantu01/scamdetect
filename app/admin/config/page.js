@@ -6,6 +6,7 @@ import * as db from '@/lib/db';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { redactConfigValue } from '@/lib/admin-config';
 
 function ConfigSkeleton() {
   return (
@@ -50,7 +51,9 @@ async function ConfigContent() {
             {items.map((setting) => (
               <tr key={setting.key} className="group hover:bg-surface-1/20">
                 <td className="p-4 faint text-xs truncate max-w-xs">{setting.key}</td>
-                <td className="p-4 faint text-xs truncate max-w-xs">{setting.value == null ? '-' : JSON.stringify(setting.value)}</td>
+                <td className="p-4 faint text-xs truncate max-w-xs">
+                  {setting.value == null ? '-' : JSON.stringify(redactConfigValue(setting.key, setting.value))}
+                </td>
                 <td className="p-4 text-right">
                   <Button variant="quiet" className="text-xs" asChild>
                     <a href={`/admin/config/${setting.id}`}><ShieldCheck className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />Edit</a>

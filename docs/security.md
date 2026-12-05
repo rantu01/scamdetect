@@ -27,7 +27,7 @@ Status: Phase 4 baseline. Items are marked implemented only after verification.
 | Control | Implementation | Evidence |
 |---|---|---|
 | Security headers (all responses) | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` on every JSON API response; same headers plus document-level CSP on HTML pages via `next.config.mjs` `headers()` | `lib/errors.js` `SECURITY_HEADERS`/`withSecurityHeaders`; `next.config.mjs`; tests/security-headers.test.js; live curl against `next start` |
-| Content Security Policy | `default-src 'self'`, `script-src 'self'`, `style-src 'self' 'unsafe-inline'` (Framer Motion runtime styles — tracked below), `img-src 'self' data:`, `font-src 'self'`, `connect-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `upgrade-insecure-requests` | `next.config.mjs` `headers()` |
+| Content Security Policy | `default-src 'self'`, `script-src 'self' 'unsafe-inline'` (required for Next.js bootstrap scripts), `unsafe-eval` only in development, `style-src 'self' 'unsafe-inline'` (Framer Motion runtime styles), `img-src 'self' data:`, `font-src 'self'`, `connect-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `upgrade-insecure-requests` | `next.config.mjs` `headers()` |
 | HSTS | `Strict-Transport-Security: max-age=31536000; includeSubDomains` when `NODE_ENV=production` | `next.config.mjs`; live curl against `next start` |
 | Upload hardening | Uploads re-encoded through sharp (EXIF/metadata stripped, polyglots neutralized, full decode verified), magic-byte + size checks, 4096px dimension and 16MP pixel caps, mode 0o600, outside `public/`, ownership enforced on read/delete | `lib/uploads.js` `sanitizeImage`/`saveUpload`; tests/uploads.test.js |
 | SSRF re-test | URL scheme allow-list, embedded credentials rejected, decimal/bare hostnames rejected, DNS-resolved addresses checked against private/loopback/link-local/metadata ranges (IPv4/IPv6/IPv4-mapped), redirect targets re-validated, bounded redirect following opt-in | `lib/analysis/url.js`; tests/url-security.test.js (13 SSRF cases) |
@@ -37,7 +37,8 @@ Status: Phase 4 baseline. Items are marked implemented only after verification.
 ## Planned / known limitations
 
 - Multi-instance rate limiting via a shared store (current limiter is per-process) — documented limitation.
-- CSP `style-src` includes `'unsafe-inline'` because Framer Motion injects animation styles at runtime; no inline scripts are used.
+- CSP allows inline scripts because Next.js emits bootstrap scripts; `'unsafe-eval'` is development-only. For stricter production CSP, use per-request nonces or build-time SRI and account for the app's static/PPR rendering.
+- CSP `style-src` includes `'unsafe-inline'` because Framer Motion injects animation styles at runtime.
 
 ## Known limitations (data & ops)
 

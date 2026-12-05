@@ -90,7 +90,14 @@ describe('RBAC matrix — admin and moderator access boundaries', () => {
     const { token } = await makeUser({ email: 'admin@example.com', role: 'admin' });
     const { adminUsersGET, adminConfigGET, adminAnalyticsGET } = await importAdminModules();
     expect((await adminUsersGET(request('/api/admin/users', { cookie: token }))).status).toBe(200);
-    expect((await adminConfigGET(request('/api/admin/config', { cookie: token }))).status).toBe(200);
+    await db.insertOne('system_settings', { key: 'AI_API_KEY', value: 'test-secret-value' });
+    const configResponse = await adminConfigGET(request('/api/admin/config', { cookie: token }));
+    expect(configResponse.status).toBe(200);
+    const configBody = await configResponse.json();
+    expect(configBody.data.items).toContainEqual(
+      expect.objectContaining({ key: 'AI_API_KEY', value: '[REDACTED]' }),
+    );
+    expect(JSON.stringify(configBody)).not.toContain('test-secret-value');
     expect((await adminAnalyticsGET(request('/api/admin/analytics', { cookie: token }))).status).toBe(200);
   });
 
