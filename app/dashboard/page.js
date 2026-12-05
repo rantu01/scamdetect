@@ -1,0 +1,111 @@
+import { Suspense } from 'react';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import {
+  ArrowUpRight,
+  FileSearch,
+  Link2,
+  MessageSquareWarning,
+  Image as ImageIcon,
+  BookOpen,
+} from 'lucide-react';
+import { getCurrentUser } from '@/lib/dal';
+import * as db from '@/lib/db';
+import { Skeleton } from '@/components/ui/Skeleton';
+
+export const metadata = {
+  title: 'Dashboard',
+  description: 'Your ScamSathi activity and quick actions.',
+};
+
+const quickActions = [
+  { href: '/check', label: 'Check a suspicious message', icon: MessageSquareWarning },
+  { href: '/analyze/url', label: 'Analyze a URL', icon: Link2 },
+  { href: '/check', label: 'Upload a screenshot', icon: ImageIcon },
+  { href: '/learn', label: 'Explore safety guides', icon: BookOpen },
+];
+
+function formatDate(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '—' : date.toISOString().slice(0, 10);
+}
+
+async function DashboardContent() {
+  const user = await getCurrentUser();
+  if (!user) redirect('/login?next=/dashboard');
+
+  const [totalAnalyses, highRisk, reports, saved] = await Promise.all([
+    db.count('analyses', { userId: user.id }),
+    db.count('analyses', { userId: user.id, riskLevel: { $in: ['high', 'critical'] } }),
+    db.count('scam_reports', { reporterId: user.id }),
+    db.count('saved_threats', { userId: user.id }),
+  ]);
+
+  const stats = [
+    { label: 'Total analyses', value: totalAnalyses },
+    { label: 'High-risk detections', value: highRisk },
+    { label: 'Reports submitted', value: reports },
+    { label: 'Saved threats', value: saved },
+  ];
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <p className="eyebrow">Your workspace</p>
+        <h1 className="section-title mt-2">Welcome, {user.name}</h1>
+        <p className="muted mt-2 text-sm">
+          Member since {formatDate(user.createdAt)} · Role: {user.role} · Last sign-in: {formatDate(user.lastLoginAt)}
+        </p>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((stat) => (
+          <div key={stat.label} className="panel p-5">
+            <p className="tnum text-3xl font-semibold">{stat.value}</p>
+            <p className="muted mt-1 text-xs">{stat.label}</p>
+          </div>
+        ))}
+      </div>
+
+      <section aria-labelledby="quick-actions">
+        <h2 id="quick-actions" className="text-sm font-semibold">Quick actions</h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {quickActions.map(({ href, label, icon: Icon }) => (
+            <Link key={label} href={href} className="panel panel-hover flex items-center justify-between gap-3 p-4 text-sm">
+              <span className="flex items-center gap-3"><Icon aria-hidden="true" className="h-4 w-4 text-low" />{label}</span>
+              <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-inkfaint" />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <p className="faint text-xs leading-relaxed">
+        All numbers above are counted from stored records. No sample or placeholder statistics are used.
+      </p>
+    </div>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="space-y-6" role="status" aria-live="polite">
+      <span className="sr-only">Loading dashboard…</span>
+      <Skeleton className="h-10 w-64" />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Skeleton className="h-24" /><Skeleton className="h-24" /><Skeleton className="h-24" /><Skeleton className="h-24" />
+      </div>
+      <Skeleton className="h-40 w-full" />
+    </div>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <main className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+      <Suspense fallback={<DashboardSkeleton />}>
+        <DashboardContent />
+      </Suspense>
+    </main>
+  );
+}
