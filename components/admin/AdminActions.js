@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Archive, CheckCircle2, Loader2, Plus, ShieldCheck, Trash2, XCircle } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
 import { useApp } from '@/components/providers/AppProvider';
 
 export function UserRoleAction({ userId, currentRole, currentStatus, isSelf }) {
@@ -34,7 +36,7 @@ export function UserRoleAction({ userId, currentRole, currentStatus, isSelf }) {
   }
 
   if (isSelf) {
-    return <span className="faint text-xs">Current admin</span>;
+    return <span className="font-mono text-xs text-inkfaint">Current admin</span>;
   }
 
   return (
@@ -44,7 +46,7 @@ export function UserRoleAction({ userId, currentRole, currentStatus, isSelf }) {
         disabled={busy}
         value={currentRole}
         onChange={(e) => updateAccount({ role: e.target.value })}
-        className="rounded-lg border border-line bg-surface-1/60 px-2 py-1 text-xs text-ink"
+        className="field h-8 w-auto py-1 text-xs"
       >
         <option value="user">user</option>
         <option value="moderator">moderator</option>
@@ -52,9 +54,9 @@ export function UserRoleAction({ userId, currentRole, currentStatus, isSelf }) {
       </select>
       <Button
         variant="outline"
+        size="sm"
         disabled={busy}
         onClick={() => updateAccount({ status: currentStatus === 'suspended' ? 'active' : 'suspended' })}
-        className="min-h-0 px-2.5 py-1 text-xs"
       >
         {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : currentStatus === 'suspended' ? 'Activate' : 'Suspend'}
       </Button>
@@ -97,27 +99,28 @@ export function ReportReviewAction({ reportId, status }) {
   }
 
   if (!canReview) {
-    return <span className="faint text-xs">Finalized</span>;
+    return <span className="font-mono text-xs text-inkfaint">Finalized</span>;
   }
 
   return (
     <div className="inline-flex items-center justify-end gap-1.5">
       <Button
         variant="outline"
+        size="sm"
         disabled={busy}
         onClick={() => review('verified')}
-        className="min-h-0 px-2.5 py-1 text-xs text-low"
+        className="text-[var(--signal-safe)]"
       >
-        {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle2 className="h-3 w-3" />}
+        {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
         Verify
       </Button>
       <Button
-        variant="quiet"
+        variant="destructive"
+        size="sm"
         disabled={busy}
         onClick={() => review('rejected')}
-        className="min-h-0 px-2.5 py-1 text-xs text-high"
       >
-        <XCircle className="h-3 w-3" />
+        <XCircle className="h-3.5 w-3.5" />
         Reject
       </Button>
     </div>
@@ -156,22 +159,23 @@ export function ThreatReviewAction({ threatId, verificationStatus }) {
       {verificationStatus !== 'verified' && (
         <Button
           variant="outline"
+          size="sm"
           disabled={busy}
           onClick={() => act({ verificationStatus: 'verified', reliability: 'high' })}
-          className="min-h-0 px-2.5 py-1 text-xs text-low"
+          className="text-[var(--signal-safe)]"
         >
-          {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <ShieldCheck className="h-3 w-3" />}
+          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShieldCheck className="h-3.5 w-3.5" />}
           Verify
         </Button>
       )}
       <Button
-        variant="quiet"
+        variant="ghost"
+        size="sm"
         disabled={busy}
         onClick={() => act({ action: 'archive' })}
-        className="min-h-0 px-2.5 py-1 text-xs text-inksoft"
         title="Archive threat record"
       >
-        <Archive className="h-3 w-3" />
+        <Archive className="h-3.5 w-3.5" />
         Archive
       </Button>
     </div>
@@ -218,33 +222,35 @@ export function AdminConfigAddForm() {
   }
 
   return (
-    <form onSubmit={submit} className="mt-5 panel flex flex-wrap items-end gap-3 p-4">
-      <div className="min-w-[180px] flex-1">
-        <label htmlFor="cfg-key" className="text-xs font-medium text-inksoft">Setting key</label>
-        <input
-          id="cfg-key"
-          required
-          value={keyName}
-          onChange={(e) => setKeyName(e.target.value)}
-          placeholder="e.g. feature.banner"
-          className="field mt-1 py-2 text-sm"
-        />
-      </div>
-      <div className="min-w-[200px] flex-[2]">
-        <label htmlFor="cfg-val" className="text-xs font-medium text-inksoft">Value (JSON or text)</label>
-        <input
-          id="cfg-val"
-          value={valueText}
-          onChange={(e) => setValueText(e.target.value)}
-          placeholder='e.g. {"enabled":true}'
-          className="field mt-1 py-2 text-sm"
-        />
-      </div>
-      <Button type="submit" disabled={busy}>
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-        Add setting
-      </Button>
-    </form>
+    <Card className="p-4">
+      <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
+        <div className="min-w-[180px] flex-1">
+          <label htmlFor="cfg-key" className="text-xs font-medium text-muted-foreground">Setting key</label>
+          <Input
+            id="cfg-key"
+            required
+            value={keyName}
+            onChange={(e) => setKeyName(e.target.value)}
+            placeholder="e.g. feature.banner"
+            className="mt-1 font-mono text-sm"
+          />
+        </div>
+        <div className="min-w-[200px] flex-[2]">
+          <label htmlFor="cfg-val" className="text-xs font-medium text-muted-foreground">Value (JSON or text)</label>
+          <Input
+            id="cfg-val"
+            value={valueText}
+            onChange={(e) => setValueText(e.target.value)}
+            placeholder='e.g. {"enabled":true}'
+            className="mt-1 font-mono text-sm"
+          />
+        </div>
+        <Button type="submit" disabled={busy}>
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+          Add setting
+        </Button>
+      </form>
+    </Card>
   );
 }
 
@@ -272,7 +278,7 @@ export function AdminConfigDeleteButton({ settingKey }) {
   }
 
   return (
-    <Button variant="quiet" disabled={busy} onClick={remove} className="min-h-0 px-2.5 py-1 text-xs text-high">
+    <Button variant="destructive" size="sm" disabled={busy} onClick={remove}>
       {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
       Delete
     </Button>

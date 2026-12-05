@@ -1,11 +1,22 @@
 import { Suspense } from 'react';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Users } from 'lucide-react';
 import { getCurrentUser } from '@/lib/dal';
 import * as db from '@/lib/db';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Badge } from '@/components/ui/Badge';
-import { ButtonLink } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { RiskBadge } from '@/components/ui/risk-badge';
 import { UserRoleAction } from '@/components/admin/AdminActions';
 
 function UsersSkeleton() {
@@ -40,46 +51,46 @@ async function UsersContent() {
             Manage platform accounts. Suspended users cannot sign in or submit analyses or reports.
           </p>
         </div>
-        <ButtonLink href="/admin" variant="outline">Back to dashboard</ButtonLink>
+        <Button variant="outline" render={<Link href="/admin" />}>Back to dashboard</Button>
       </div>
 
-      <p className="muted tnum text-sm">{total} account{total === 1 ? '' : 's'}</p>
+      <p className="muted font-mono text-xs tnum">{total} account{total === 1 ? '' : 's'}</p>
 
-      <div className="overflow-x-auto rounded-lg border border-line">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-line bg-surface-1/30">
-              <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Name</th>
-              <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Email</th>
-              <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Role</th>
-              <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Status</th>
-              <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Joined</th>
-              <th className="px-4 py-3 text-right text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Action</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
+      <Card className="overflow-hidden py-0">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-secondary/50">
+              <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Name</TableHead>
+              <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Email</TableHead>
+              <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Role</TableHead>
+              <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Status</TableHead>
+              <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Joined</TableHead>
+              <TableHead className="px-4 py-3 text-right font-mono text-[11px] uppercase tracking-wider">Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {items.map((u) => (
-              <tr key={u.id} className="group hover:bg-surface-1/20">
-                <td className="p-4">{u.name}</td>
-                <td className="p-4 text-xs faint">{u.email}</td>
-                <td className="p-4"><Badge tone="neutral">{u.role}</Badge></td>
-                <td className="p-4"><Badge tone={u.status === 'suspended' ? 'high' : 'low'}>{u.status}</Badge></td>
-                <td className="p-4 text-xs faint">{u.createdAt ? new Date(u.createdAt).toISOString().slice(0, 10) : '—'}</td>
-                <td className="p-4 text-right">
+              <TableRow key={u.id}>
+                <TableCell className="p-4 font-medium">{u.name}</TableCell>
+                <TableCell className="p-4 font-mono text-xs text-muted-foreground">{u.email}</TableCell>
+                <TableCell className="p-4"><Badge variant="outline" className="font-mono text-xs">{u.role}</Badge></TableCell>
+                <TableCell className="p-4"><RiskBadge level={u.status === 'suspended' ? 'high' : 'low'} label={u.status} /></TableCell>
+                <TableCell className="p-4 font-mono text-xs text-muted-foreground">{u.createdAt ? new Date(u.createdAt).toISOString().slice(0, 10) : '—'}</TableCell>
+                <TableCell className="p-4 text-right">
                   <UserRoleAction
                     userId={u.id}
                     currentRole={u.role}
                     currentStatus={u.status}
                     isSelf={String(u.id) === String(user.id)}
                   />
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </TableBody>
+        </Table>
+      </Card>
 
-      <p className="faint text-center text-[0.7rem]">
+      <p className="text-center text-xs text-inkfaint">
         Role changes take effect on the next sign-in. Administrators cannot suspend themselves.
       </p>
     </div>

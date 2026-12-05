@@ -1,10 +1,10 @@
-# ScamSathi — System Architecture
+# ScamShield — System Architecture
 
 Version: 1.0 (Phase 2 baseline). All statements describe the intended implementation; features are not marked complete until their phase verification gate passes.
 
 ## 1. System context
 
-ScamSathi is a Bangla-first cyber-safety web application. It accepts suspicious text, URLs, and screenshots, runs a **transparent heuristic engine** (plus optional AI when explicitly configured), and returns an explainable risk score, evidence, and safety recommendations. It also stores user analyses, community reports, threat-intelligence records, and learning content, with role-based access for guests, users, moderators, and administrators.
+ScamShield is a Bangla-first cyber-safety web application. It accepts suspicious text, URLs, and screenshots, runs a **transparent heuristic engine** (plus optional AI when explicitly configured), and returns an explainable risk score, evidence, and safety recommendations. It also stores user analyses, community reports, threat-intelligence records, and learning content, with role-based access for guests, users, moderators, and administrators.
 
 ```
 Browser (RSC + selective Client Components)

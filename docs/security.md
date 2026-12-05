@@ -1,4 +1,4 @@
-# ScamSathi — Security Controls
+# ScamShield — Security Controls
 
 Status: Phase 4 baseline. Items are marked implemented only after verification.
 

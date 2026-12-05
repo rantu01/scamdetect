@@ -5,6 +5,7 @@ import { Users, ShieldAlert, Clock, BarChart, Globe, FileText, SlidersHorizontal
 import { getCurrentUser } from '@/lib/dal';
 import * as db from '@/lib/db';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 function AdminSkeleton() {
   return (
@@ -42,16 +43,18 @@ async function AdminContent() {
     ]);
 
   const stat = (label, value, sub, Icon) => (
-    <div key={label} className="panel p-5">
-      <div className="flex items-start justify-between gap-3">
+    <Card key={label}>
+      <CardHeader className="flex flex-row items-start justify-between gap-3 pb-1">
         <div>
-          <p className="eyebrow text-[0.65rem]">{label}</p>
-          <p className="tnum mt-1 text-2xl font-bold">{value}</p>
-          {sub && <p className="muted mt-1 text-xs">{sub}</p>}
+          <p className="eyebrow text-[11px]">{label}</p>
+          <CardTitle className="mt-1 font-mono text-2xl font-semibold tnum">{value}</CardTitle>
         </div>
-        <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-low" />
-      </div>
-    </div>
+        <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-[var(--signal-safe)]" />
+      </CardHeader>
+      <CardContent>
+        {sub && <p className="muted text-xs">{sub}</p>}
+      </CardContent>
+    </Card>
   );
 
   return (
@@ -60,7 +63,7 @@ async function AdminContent() {
         <p className="eyebrow flex items-center gap-2"><ShieldAlert aria-hidden="true" className="h-3.5 w-3.5" /> Admin dashboard</p>
         <h1 className="section-title mt-2">Admin dashboard</h1>
         <p className="muted mt-2 text-sm">
-          Platform aggregates for moderation and oversight. All numbers come from stored MongoDB records.
+          Platform aggregates for moderation and oversight. All numbers come from stored database records.
         </p>
       </div>
 
@@ -75,47 +78,49 @@ async function AdminContent() {
         <p className="eyebrow mb-3">Administration tools</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {adminLinks.map(({ href, label, desc, icon: Icon }) => (
-            <Link key={href} href={href} className="panel panel-hover flex flex-col justify-between p-4">
-              <div className="flex items-center justify-between">
-                <Icon aria-hidden="true" className="h-4 w-4 text-low" />
-                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 text-inkfaint" />
-              </div>
-              <div className="mt-3">
-                <p className="text-sm font-semibold">{label}</p>
-                <p className="muted mt-0.5 text-xs">{desc}</p>
-              </div>
+            <Link key={href} href={href} className="block">
+              <Card className="panel-hover flex h-full flex-col justify-between p-4">
+                <div className="flex items-center justify-between">
+                  <Icon aria-hidden="true" className="h-4 w-4 text-[var(--signal-safe)]" />
+                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 text-inkfaint" />
+                </div>
+                <div className="mt-3">
+                  <p className="text-sm font-semibold">{label}</p>
+                  <p className="muted mt-0.5 text-xs">{desc}</p>
+                </div>
+              </Card>
             </Link>
           ))}
         </div>
       </section>
 
-      <section className="panel p-5 sm:p-6">
+      <Card className="p-5 sm:p-6">
         <p className="eyebrow mb-3">Analyses by category</p>
         {Object.keys(categoryCounts || {}).length === 0 ? (
           <p className="muted text-xs">No analyses recorded yet.</p>
         ) : (
           <div className="grid gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {Object.entries(categoryCounts).map(([category, count]) => (
-              <div key={category} className="rounded-lg border border-line bg-surface-1/40 p-3">
-                <p className="text-xs font-semibold text-inksoft">{category.replace(/_/g, ' ')}</p>
-                <p className="tnum text-lg font-bold">{count}</p>
+              <div key={category} className="rounded-lg border border-border bg-secondary/40 p-3">
+                <p className="text-xs font-medium text-muted-foreground">{category.replace(/_/g, ' ')}</p>
+                <p className="mt-1 font-mono text-lg font-semibold tnum">{count}</p>
               </div>
             ))}
           </div>
         )}
-      </section>
+      </Card>
 
-      <section className="panel p-5 sm:p-6">
+      <Card className="p-5 sm:p-6">
         <p className="eyebrow mb-3">Threats by verification status</p>
         <div className="grid gap-2 sm:grid-cols-3">
           {Object.entries(threatCounts || {}).map(([status, count]) => (
-            <div key={status} className="rounded-lg border border-line bg-surface-1/40 p-3">
-              <p className="text-xs font-semibold text-inksoft">{status}</p>
-              <p className="tnum text-lg font-bold">{count}</p>
+            <div key={status} className="rounded-lg border border-border bg-secondary/40 p-3">
+              <p className="text-xs font-medium text-muted-foreground">{status}</p>
+              <p className="mt-1 font-mono text-lg font-semibold tnum">{count}</p>
             </div>
           ))}
         </div>
-      </section>
+      </Card>
     </div>
   );
 }

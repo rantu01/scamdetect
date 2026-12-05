@@ -2,8 +2,12 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, PlusCircle } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { Loader2, OctagonAlert, PlusCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Card } from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useApp } from '@/components/providers/AppProvider';
 
 const CATEGORIES = [
@@ -69,88 +73,95 @@ export function ReportSubmitForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="panel space-y-4 p-5 sm:p-6">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold">Submit a community scam report</h2>
-        <button type="button" onClick={() => setOpen(false)} className="text-xs text-inksoft hover:text-ink">
-          Cancel
-        </button>
-      </div>
+    <Card className="w-full p-5 sm:p-6">
+      <form onSubmit={onSubmit} className="space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-display text-base font-semibold">Submit a community scam report</h2>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+        </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="report-title" className="text-xs font-medium text-muted-foreground">Title</label>
+            <Input
+              id="report-title"
+              required
+              minLength={5}
+              maxLength={140}
+              value={form.title}
+              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+              placeholder="e.g. Fake bKash verification SMS"
+              className="mt-1"
+            />
+          </div>
+          <div>
+            <label htmlFor="report-category" className="text-xs font-medium text-muted-foreground">Category</label>
+            <select
+              id="report-category"
+              value={form.category}
+              onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
+              className="field mt-1 h-9 py-1.5 text-sm"
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>{c.replace(/_/g, ' ')}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="report-website" className="text-xs font-medium text-muted-foreground">Suspicious website (optional)</label>
+            <Input
+              id="report-website"
+              value={form.website}
+              onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))}
+              placeholder="https://example.xyz"
+              className="mt-1"
+            />
+          </div>
+          <div>
+            <label htmlFor="report-region" className="text-xs font-medium text-muted-foreground">Region (optional)</label>
+            <Input
+              id="report-region"
+              value={form.region}
+              onChange={(e) => setForm((f) => ({ ...f, region: e.target.value }))}
+              placeholder="Bangladesh"
+              className="mt-1"
+            />
+          </div>
+        </div>
+
         <div>
-          <label htmlFor="report-title" className="text-xs font-medium text-inksoft">Title</label>
-          <input
-            id="report-title"
+          <label htmlFor="report-desc" className="text-xs font-medium text-muted-foreground">Description (min 20 characters)</label>
+          <Textarea
+            id="report-desc"
             required
-            minLength={5}
-            maxLength={140}
-            value={form.title}
-            onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-            placeholder="e.g. Fake bKash verification SMS"
-            className="field mt-1"
+            minLength={20}
+            maxLength={8000}
+            value={form.description}
+            onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+            placeholder="Describe what happened without sharing your real passwords or OTPs..."
+            className="mt-1 min-h-24"
           />
         </div>
-        <div>
-          <label htmlFor="report-category" className="text-xs font-medium text-inksoft">Category</label>
-          <select
-            id="report-category"
-            value={form.category}
-            onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-            className="field mt-1"
-          >
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>{c.replace(/_/g, ' ')}</option>
-            ))}
-          </select>
+
+        {error && (
+          <Alert variant="destructive">
+            <OctagonAlert className="h-4 w-4" />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+
+        <div className="flex justify-end gap-2">
+          <Button type="submit" disabled={submitting}>
+            {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            Submit report
+          </Button>
         </div>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="report-website" className="text-xs font-medium text-inksoft">Suspicious website (optional)</label>
-          <input
-            id="report-website"
-            value={form.website}
-            onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))}
-            placeholder="https://example.xyz"
-            className="field mt-1"
-          />
-        </div>
-        <div>
-          <label htmlFor="report-region" className="text-xs font-medium text-inksoft">Region (optional)</label>
-          <input
-            id="report-region"
-            value={form.region}
-            onChange={(e) => setForm((f) => ({ ...f, region: e.target.value }))}
-            placeholder="Bangladesh"
-            className="field mt-1"
-          />
-        </div>
-      </div>
-
-      <div>
-        <label htmlFor="report-desc" className="text-xs font-medium text-inksoft">Description (min 20 characters)</label>
-        <textarea
-          id="report-desc"
-          required
-          minLength={20}
-          maxLength={8000}
-          value={form.description}
-          onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-          placeholder="Describe what happened without sharing your real passwords or OTPs..."
-          className="field mt-1 min-h-24"
-        />
-      </div>
-
-      {error && <p role="alert" className="rounded-lg border border-high/40 bg-high/10 px-3 py-2 text-xs text-high">{error}</p>}
-
-      <div className="flex justify-end gap-2">
-        <Button type="submit" disabled={submitting}>
-          {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-          Submit report
-        </Button>
-      </div>
-    </form>
+      </form>
+    </Card>
   );
 }

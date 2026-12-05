@@ -1,6 +1,6 @@
-# ScamSathi — Presentation guide
+# ScamShield — Presentation guide
 
-Use this guide to structure a short presentation about ScamSathi. It pairs with `demo_guide.md` (live demo) and `README.md` (project overview).
+Use this guide to structure a short presentation about ScamShield. It pairs with `demo_guide.md` (live demo) and `README.md` (project overview).
 
 ## Suggested deck outline (5–7 minutes)
 
@@ -10,7 +10,7 @@ Use this guide to structure a short presentation about ScamSathi. It pairs with 
 - Existing tools are English-first, black-box, or require paid APIs.
 
 ### 2. The solution (60 s)
-- ScamSathi: a Bangla-first, transparent scam detection toolkit.
+- ScamShield: a Bangla-first, transparent scam detection toolkit.
 - Paste a message or URL → heuristic risk score (0–100), tier, category, matched indicators, evidence, recommendations — in English or Bangla.
 - No black box: every score point traces to a named rule.
 

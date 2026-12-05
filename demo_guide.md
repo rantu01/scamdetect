@@ -1,4 +1,4 @@
-# ScamSathi — Demo guide (2–3 minutes)
+# ScamShield — Demo guide (2–3 minutes)
 
 This guide walks a judge through a live demo end-to-end from a clean state. All demo inputs are **clearly labelled sample strings** and are evaluated by the real analysis engine — nothing is faked and nothing is presented as a real incident.
 

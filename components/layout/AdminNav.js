@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ShieldCheck, Users, Clock, Globe, FileText, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/button';
 
 const ADMIN_ITEMS = [
   { key: 'dashboard', label: 'Admin dashboard', href: '/admin', icon: ShieldCheck, adminOnly: true },
@@ -32,10 +32,10 @@ export function AdminNav() {
       }
     }
     load();
-    window.addEventListener('scamsathi:auth-changed', load);
+    window.addEventListener('scamshield:auth-changed', load);
     return () => {
       active = false;
-      window.removeEventListener('scamsathi:auth-changed', load);
+      window.removeEventListener('scamshield:auth-changed', load);
     };
   }, [pathname]);
 
@@ -50,21 +50,23 @@ export function AdminNav() {
   return (
     <div className="relative inline-block">
       <Button
-        variant="quiet"
+        variant="outline"
+        size="sm"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex items-center gap-1.5 text-xs font-medium"
+        className="h-9 gap-1.5 px-2.5 text-xs font-medium"
       >
-        <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" /> Admin
-        <ChevronDown aria-hidden="true" className="ml-1 h-3 w-3" />
+        <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" />
+        <span>Admin</span>
+        <ChevronDown aria-hidden="true" className="h-3 w-3" />
       </Button>
 
       {open && (
         <div
           id="admin-menu"
           role="menu"
-          className="absolute right-0 mt-2 w-48 rounded-lg border border-line bg-panel shadow-lg py-2 z-50"
+          className="absolute right-0 z-50 mt-2 w-52 rounded-lg border border-border bg-popover py-1.5 shadow-sm"
         >
           {items.map((item) => (
             <Link
@@ -72,7 +74,7 @@ export function AdminNav() {
               href={item.href}
               onClick={() => setOpen(false)}
               role="menuitem"
-              className="flex items-center gap-2.5 px-3 py-2 text-sm text-inksoft hover:bg-low hover:text-ink"
+              className="flex items-center gap-2.5 px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               <item.icon aria-hidden="true" className="h-4 w-4 shrink-0" />
               {item.label}

@@ -1,4 +1,4 @@
-# ScamSathi — API Status & Contracts
+# ScamShield — API Status & Contracts
 
 Legend: **Done** = implemented and tests executed; **Planned** = designed, not yet implemented.
 

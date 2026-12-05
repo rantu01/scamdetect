@@ -1,10 +1,20 @@
 import { Suspense } from 'react';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { SlidersHorizontal } from 'lucide-react';
 import { getCurrentUser } from '@/lib/dal';
 import * as db from '@/lib/db';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { ButtonLink } from '@/components/ui/Button';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { redactConfigValue } from '@/lib/admin-config';
 import { AdminConfigAddForm, AdminConfigDeleteButton } from '@/components/admin/AdminActions';
 
@@ -34,40 +44,40 @@ async function ConfigContent() {
             System settings stored in the database. Editable only by administrators; secret keys are redacted.
           </p>
         </div>
-        <ButtonLink href="/admin" variant="outline">Back to dashboard</ButtonLink>
+        <Button variant="outline" render={<Link href="/admin" />}>Back to dashboard</Button>
       </div>
 
       <AdminConfigAddForm />
 
-      <div className="overflow-x-auto rounded-lg border border-line">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-line bg-surface-1/30">
-              <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Key</th>
-              <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Value</th>
-              <th className="px-4 py-3 text-right text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Action</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
+      <Card className="overflow-hidden py-0">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-secondary/50">
+              <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Key</TableHead>
+              <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Value</TableHead>
+              <TableHead className="px-4 py-3 text-right font-mono text-[11px] uppercase tracking-wider">Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {items.map((setting) => (
-              <tr key={setting.id || setting.key} className="group hover:bg-surface-1/20">
-                <td className="p-4 max-w-xs truncate text-xs font-mono">{setting.key}</td>
-                <td className="p-4 max-w-md truncate text-xs faint">
+              <TableRow key={setting.id || setting.key}>
+                <TableCell className="p-4 max-w-xs truncate font-mono text-xs">{setting.key}</TableCell>
+                <TableCell className="p-4 max-w-md truncate font-mono text-xs text-muted-foreground">
                   {setting.value == null ? '—' : JSON.stringify(redactConfigValue(setting.key, setting.value))}
-                </td>
-                <td className="p-4 text-right">
+                </TableCell>
+                <TableCell className="p-4 text-right">
                   <AdminConfigDeleteButton settingKey={setting.key} />
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </TableBody>
+        </Table>
+      </Card>
 
       {items.length === 0 && (
-        <div className="panel p-10 text-center">
+        <Card className="p-10 text-center">
           <p className="muted text-sm">No system settings configured yet.</p>
-        </div>
+        </Card>
       )}
     </div>
   );

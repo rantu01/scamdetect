@@ -5,8 +5,18 @@ import { Globe } from 'lucide-react';
 import { getCurrentUser } from '@/lib/dal';
 import { listThreats } from '@/lib/threats';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Badge } from '@/components/ui/Badge';
-import { ButtonLink } from '@/components/ui/Button';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { RiskBadge } from '@/components/ui/risk-badge';
 import { PaginationControls } from '@/components/ui/PaginationControls';
 import { ThreatReviewAction } from '@/components/admin/AdminActions';
 
@@ -41,8 +51,6 @@ async function ThreatsContent({ searchParams }) {
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const currentPage = Math.min(page, totalPages);
 
-  const STATUS_TONES = { verified: 'low', reference: 'neutral', pending: 'mid' };
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -53,66 +61,71 @@ async function ThreatsContent({ searchParams }) {
             Review and verify reported domains and patterns. Verified records feed the analysis engine threat-intelligence lookup.
           </p>
         </div>
-        <ButtonLink href="/admin" variant="outline">Back to dashboard</ButtonLink>
+        <Button variant="outline" render={<Link href="/admin" />}>Back to dashboard</Button>
       </div>
 
-      <form method="get" action="/admin/threats" className="panel space-y-4 p-5 sm:p-6">
-        <div className="flex flex-wrap items-end gap-3 md:gap-4">
-          <select name="verificationStatus" defaultValue={status} className="field w-full rounded-lg border border-line bg-surface-1/40 px-3 py-2 text-sm focus:border-low sm:w-auto">
+      <Card className="p-5 sm:p-6">
+        <form key={`${status}-${query}`} method="get" action="/admin/threats" className="flex flex-wrap items-end gap-3 md:gap-4">
+          <select name="verificationStatus" defaultValue={status} className="field h-9 w-full py-1.5 text-sm sm:w-auto">
             <option value="">All sources</option>
             <option value="verified">Verified</option>
             <option value="reference">Reference patterns</option>
             <option value="pending">Pending review</option>
           </select>
-          <input
+          <Input
             name="q"
             defaultValue={query}
             placeholder="Search domains, patterns, or categories"
-            className="field w-full rounded-lg border border-line bg-surface-1/40 px-3 py-2 text-sm focus:border-low sm:w-auto lg:w-64"
+            className="h-9 w-full sm:w-auto lg:w-64"
           />
           <div className="flex w-full gap-2 sm:w-auto">
-            <button type="submit" className="btn btn-primary flex-1 px-4 py-2 text-sm sm:flex-initial">Apply</button>
-            <Link href="/admin/threats" className="btn btn-quiet flex-1 px-4 py-2 text-sm sm:flex-initial">Reset</Link>
+            <Button type="submit" className="flex-1 sm:flex-initial">Apply</Button>
+            <Button variant="ghost" render={<Link href="/admin/threats" />} className="flex-1 sm:flex-initial">Reset</Button>
           </div>
-        </div>
-      </form>
+        </form>
+      </Card>
 
-      <p className="muted tnum text-sm">{items.length} of <span className="font-semibold">{total}</span> record{total === 1 ? '' : 's'}</p>
+      <p className="muted font-mono text-xs tnum">{items.length} of <span className="font-semibold text-foreground">{total}</span> record{total === 1 ? '' : 's'}</p>
 
       {items.length === 0 ? (
-        <div className="panel p-10 text-center">
+        <Card className="p-10 text-center">
           <p className="muted text-sm">No threat records match these filters.</p>
-        </div>
+        </Card>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-lg border border-line">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-line bg-surface-1/30">
-                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Title</th>
-                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Category</th>
-                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Source</th>
-                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Verification</th>
-                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Domain</th>
-                  <th className="px-4 py-3 text-right text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Review</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
+          <Card className="overflow-hidden py-0">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-secondary/50">
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Title</TableHead>
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Category</TableHead>
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Source</TableHead>
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Verification</TableHead>
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Domain</TableHead>
+                  <TableHead className="px-4 py-3 text-right font-mono text-[11px] uppercase tracking-wider">Review</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {items.map((record) => (
-                  <tr key={record.id} className="group hover:bg-surface-1/20">
-                    <td className="p-4">{record.title}</td>
-                    <td className="p-4">{record.category.replace(/_/g, ' ')}</td>
-                    <td className="p-4 text-xs faint">{record.source}</td>
-                    <td className="p-4"><Badge tone={STATUS_TONES[record.verificationStatus] || 'neutral'}>{record.verificationStatus}</Badge></td>
-                    <td className="p-4 max-w-xs truncate text-xs faint">{record.domain || '—'}</td>
-                    <td className="p-4 text-right">
+                  <TableRow key={record.id}>
+                    <TableCell className="p-4 whitespace-normal font-medium">{record.title}</TableCell>
+                    <TableCell className="p-4">{record.category.replace(/_/g, ' ')}</TableCell>
+                    <TableCell className="p-4 font-mono text-xs text-muted-foreground">{record.source}</TableCell>
+                    <TableCell className="p-4">
+                      <RiskBadge
+                        level={record.verificationStatus === 'verified' ? 'high' : record.verificationStatus === 'pending' ? 'medium' : 'neutral'}
+                        label={record.verificationStatus}
+                      />
+                    </TableCell>
+                    <TableCell className="p-4 max-w-xs truncate font-mono text-xs text-muted-foreground">{record.domain || '—'}</TableCell>
+                    <TableCell className="p-4 text-right">
                       <ThreatReviewAction threatId={record.id} verificationStatus={record.verificationStatus} />
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
+          </Card>
 
           <PaginationControls
             currentPage={currentPage}

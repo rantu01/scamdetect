@@ -1,47 +1,54 @@
 'use client';
 
 import { ShieldAlert, Sparkles } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 export function AiInsightCard({ aiAssessment }) {
   if (!aiAssessment?.summary) return null;
 
   return (
-    <div className="mt-4 rounded-xl border border-low/30 bg-low/5 p-4">
+    <div className="rounded-lg border border-border bg-secondary/50 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-low">
-          <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
-          Google AI Studio Insight
+        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-foreground">
+          <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-[var(--signal-safe)]" />
+          AI Context Summary
         </span>
-        <div className="flex items-center gap-2 text-[0.7rem] text-inksoft">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           {aiAssessment.model && (
-            <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[0.65rem]">
+            <Badge variant="outline" className="font-mono text-[11px]">
               {aiAssessment.model}
-            </span>
+            </Badge>
           )}
-          {aiAssessment.confidence && <span>Confidence: {aiAssessment.confidence}</span>}
+          {aiAssessment.confidence && (
+            <span className="font-mono text-[11px]">Confidence: {aiAssessment.confidence}</span>
+          )}
         </div>
       </div>
 
-      <p className="mt-2 text-sm leading-relaxed text-ink">{aiAssessment.summary}</p>
+      <p className="mt-2.5 text-sm leading-relaxed text-foreground">{aiAssessment.summary}</p>
 
       {Array.isArray(aiAssessment.riskSignals) && aiAssessment.riskSignals.length > 0 && (
-        <ul className="mt-2.5 flex flex-wrap gap-1.5">
+        <ul className="mt-3 flex flex-wrap gap-1.5">
           {aiAssessment.riskSignals.map((cue, idx) => (
-            <li key={idx} className="rounded-md border border-line bg-surface-1/50 px-2 py-0.5 text-xs text-inksoft">
-              {cue}
+            <li key={idx}>
+              <Badge variant="secondary" className="h-auto whitespace-normal py-1 font-normal leading-relaxed">
+                {cue}
+              </Badge>
             </li>
           ))}
         </ul>
       )}
 
       {aiAssessment.advice && (
-        <p className="mt-2.5 flex items-start gap-2 text-xs leading-relaxed text-inksoft">
-          <ShieldAlert aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-low" />
+        <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+          <ShieldAlert aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--signal-caution)]" />
           <span>{aiAssessment.advice}</span>
         </p>
       )}
 
-      {aiAssessment.note && <p className="faint mt-2 text-[0.68rem]">{aiAssessment.note}</p>}
+      {aiAssessment.note && (
+        <p className="mt-2.5 font-mono text-[11px] text-inkfaint">{aiAssessment.note}</p>
+      )}
     </div>
   );
 }

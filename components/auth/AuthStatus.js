@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LogOut } from 'lucide-react';
+import { LogOut, User } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
+import { Button } from '@/components/ui/button';
 
 export function AuthStatus({ mobile = false, onNavigate }) {
   const { t, toast } = useApp();
@@ -24,10 +25,10 @@ export function AuthStatus({ mobile = false, onNavigate }) {
       }
     }
     load();
-    window.addEventListener('scamsathi:auth-changed', load);
+    window.addEventListener('scamshield:auth-changed', load);
     return () => {
       active = false;
-      window.removeEventListener('scamsathi:auth-changed', load);
+      window.removeEventListener('scamshield:auth-changed', load);
     };
   }, [pathname]);
 
@@ -35,7 +36,7 @@ export function AuthStatus({ mobile = false, onNavigate }) {
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
       setUser(null);
-      window.dispatchEvent(new CustomEvent('scamsathi:auth-changed'));
+      window.dispatchEvent(new CustomEvent('scamshield:auth-changed'));
       toast('You have been signed out.', 'success');
       router.refresh();
     } catch {
@@ -45,35 +46,38 @@ export function AuthStatus({ mobile = false, onNavigate }) {
 
   if (user) {
     return (
-      <div className={`flex items-center gap-2 ${mobile ? '' : 'hidden sm:flex'}`}>
-        <Link
-          href="/dashboard"
-          onClick={onNavigate}
-          className="max-w-28 truncate rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-inksoft hover:text-ink"
-          title={user.email}
+      <div className={`flex items-center gap-1.5 ${mobile ? 'w-full' : 'hidden sm:flex'}`}>
+        <Button
+          variant="outline"
+          size="sm"
+          className={`h-9 max-w-36 truncate px-2.5 text-xs ${mobile ? 'flex-1 justify-start' : ''}`}
+          render={<Link href="/dashboard" onClick={onNavigate} title={user.email} />}
         >
-          {user.name}
-        </Link>
-        <button
-          type="button"
+          <User aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{user.name}</span>
+        </Button>
+        <Button
+          variant="outline"
+          size="icon"
           onClick={logout}
-          className="btn-quiet grid h-9 w-9 place-items-center rounded-lg border border-line"
+          className="h-9 w-9"
           aria-label="Sign out"
           title="Sign out"
         >
           <LogOut aria-hidden="true" className="h-4 w-4" />
-        </button>
+        </Button>
       </div>
     );
   }
 
   return (
-    <Link
-      href="/login"
-      onClick={onNavigate}
-      className={`btn btn-outline h-9 min-h-0 px-3 text-xs ${mobile ? 'w-full justify-center sm:hidden' : 'hidden sm:inline-flex'}`}
+    <Button
+      variant="default"
+      size="sm"
+      className={mobile ? 'h-9 w-full justify-center sm:hidden' : 'hidden h-9 px-3.5 text-xs sm:inline-flex'}
+      render={<Link href="/login" onClick={onNavigate} />}
     >
       {t('nav.signin')}
-    </Link>
+    </Button>
   );
 }

@@ -1,4 +1,4 @@
-# ScamSathi — Database Schema
+# ScamShield — Database Schema
 
 Primary backend: MongoDB official Node.js driver. Development fallback: JSON file adapter with the same repository interface (`DATA_BACKEND=file`, development only). All timestamps are UTC ISO dates (`Date` in MongoDB, ISO string in the file adapter).
 

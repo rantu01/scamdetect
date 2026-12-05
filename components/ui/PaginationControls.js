@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Printer } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/button';
 
 export function PaginationControls({ currentPage, totalPages, basePath, searchParamsObj = {} }) {
   const buildHref = (nextPage) => {
@@ -20,19 +20,19 @@ export function PaginationControls({ currentPage, totalPages, basePath, searchPa
   return (
     <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
       {currentPage > 1 ? (
-        <Link href={buildHref(currentPage - 1)} className="btn btn-outline">
+        <Button variant="outline" render={<Link href={buildHref(currentPage - 1)} />}>
           Prev
-        </Link>
+        </Button>
       ) : (
         <Button variant="outline" disabled>Prev</Button>
       )}
-      <p className="muted text-sm tnum">
-        Page <span className="font-semibold">{currentPage}</span> of {totalPages}
+      <p className="muted font-mono text-xs tnum">
+        Page <span className="font-semibold text-foreground">{currentPage}</span> of {totalPages}
       </p>
       {currentPage < totalPages ? (
-        <Link href={buildHref(currentPage + 1)} className="btn btn-outline">
+        <Button variant="outline" render={<Link href={buildHref(currentPage + 1)} />}>
           Next
-        </Link>
+        </Button>
       ) : (
         <Button variant="outline" disabled>Next</Button>
       )}
@@ -43,7 +43,7 @@ export function PaginationControls({ currentPage, totalPages, basePath, searchPa
 export function PrintButton({ label = 'Print / save as PDF' }) {
   return (
     <Button variant="outline" onClick={() => window.print()} title={label}>
-      <Printer className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
+      <Printer className="h-4 w-4" aria-hidden="true" />
       {label}
     </Button>
   );

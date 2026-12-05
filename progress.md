@@ -1,4 +1,4 @@
-# ScamSathi — Progress Log
+# ScamShield — Progress Log
 
 Updated: Phase 5 complete. Status labels reflect **verified** work only.
 

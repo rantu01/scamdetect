@@ -5,7 +5,18 @@ import { Filter, Clock } from 'lucide-react';
 import { getCurrentUser } from '@/lib/dal';
 import { buildHistoryFilter, listAnalyses } from '@/lib/analysis/store';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { RiskBadge } from '@/components/ui/risk-badge';
 import { Localized } from '@/components/ui/Localized';
 import { PaginationControls, PrintButton } from '@/components/ui/PaginationControls';
 import { DeleteAnalysisButton } from './delete-button';
@@ -31,12 +42,6 @@ const CATEGORIES = Object.keys(CATEGORY_LABELS);
 
 function categoryLabel(value) {
   return CATEGORY_LABELS[value] || value;
-}
-
-function riskTone(level) {
-  if (level === 'critical' || level === 'high') return 'high';
-  if (level === 'medium') return 'mid';
-  return 'low';
 }
 
 function formatDate(value) {
@@ -89,85 +94,87 @@ async function HistoryContent({ searchParams }) {
         </p>
       </div>
 
-      <form method="get" action="/dashboard/history" className="panel space-y-4 p-5 sm:p-6">
-        <div className="flex flex-col gap-3">
+      <Card className="p-5 sm:p-6">
+        <form key={`${riskLevel}-${category}-${query}`} method="get" action="/dashboard/history" className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
-            <Filter aria-hidden="true" className="h-4 w-4 shrink-0 text-low" />
+            <Filter aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--signal-safe)]" />
             <span className="text-sm font-semibold"><Localized k="history.filters" /></span>
           </div>
           <div className="flex flex-wrap gap-3 md:gap-4">
-            <select name="riskLevel" defaultValue={riskLevel} className="field w-full rounded-lg border border-line bg-surface-1/40 px-3 py-2 text-sm focus:border-low sm:w-auto">
+            <select name="riskLevel" defaultValue={riskLevel} className="field h-9 w-full py-1.5 text-sm sm:w-auto">
               <option value="">All risk levels</option>
               {RISK_LEVELS.map((level) => (
                 <option key={level} value={level}>{level.charAt(0).toUpperCase() + level.slice(1)}</option>
               ))}
             </select>
-            <select name="category" defaultValue={category} className="field w-full rounded-lg border border-line bg-surface-1/40 px-3 py-2 text-sm focus:border-low sm:w-auto">
+            <select name="category" defaultValue={category} className="field h-9 w-full py-1.5 text-sm sm:w-auto">
               <option value="">All categories</option>
               {CATEGORIES.map((value) => (
                 <option key={value} value={value}>{categoryLabel(value)}</option>
               ))}
             </select>
-            <input
+            <Input
               name="q"
               defaultValue={query}
               placeholder="Search summary or category"
-              className="field w-full rounded-lg border border-line bg-surface-1/40 px-3 py-2 text-sm focus:border-low sm:w-56"
+              className="h-9 w-full sm:w-56"
             />
-            <button type="submit" className="btn btn-primary px-4 py-2 text-sm"><Localized k="history.apply" /></button>
-            <Link href="/dashboard/history" className="btn btn-quiet px-4 py-2 text-sm"><Localized k="history.reset" /></Link>
+            <Button type="submit"><Localized k="history.apply" /></Button>
+            <Button variant="ghost" render={<Link href="/dashboard/history" />}><Localized k="history.reset" /></Button>
           </div>
-        </div>
-      </form>
+        </form>
+      </Card>
 
       {items.length === 0 ? (
-        <div className="panel p-10 text-center">
+        <Card className="p-10 text-center">
           <p className="muted text-sm">{total > 0 ? 'No analyses match these filters.' : 'You have not run any analyses yet.'}</p>
           {(riskLevel || category || query) && (
             <p className="muted mt-2 text-xs">
-              <Link href="/dashboard/history" className="text-low underline underline-offset-4">Clear filters</Link>
+              <Link href="/dashboard/history" className="font-medium text-foreground underline underline-offset-4">Clear filters</Link>
             </p>
           )}
-        </div>
+        </Card>
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="muted tnum text-sm">
-              {items.length} of <span className="font-semibold">{total}</span> analys{total === 1 ? 'is' : 'es'}
+            <p className="muted font-mono text-xs tnum">
+              {items.length} of <span className="font-semibold text-foreground">{total}</span> analys{total === 1 ? 'is' : 'es'}
             </p>
             <PrintButton />
           </div>
 
-          <div className="overflow-x-auto rounded-lg border border-line">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-line bg-surface-1/30">
-                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Score</th>
-                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Category</th>
-                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Summary</th>
-                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Date</th>
-                  <th className="px-4 py-3 text-right text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
+          <Card className="overflow-hidden py-0">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-secondary/50">
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Score</TableHead>
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Category</TableHead>
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Summary</TableHead>
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Date</TableHead>
+                  <TableHead className="px-4 py-3 text-right font-mono text-[11px] uppercase tracking-wider">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {items.map((item) => (
-                  <tr key={item.id} className="group hover:bg-surface-1/20">
-                    <td className="p-4">
-                      <div className="flex items-baseline gap-1">
-                        <span className="tnum text-xl font-bold">{item.riskScore}</span>
-                        <span className="faint text-[0.65rem]">/100</span>
+                  <TableRow key={item.id}>
+                    <TableCell className="p-4">
+                      <div className="flex items-baseline gap-1 font-mono">
+                        <span className="text-xl font-semibold tnum">{item.riskScore}</span>
+                        <span className="text-[11px] text-inkfaint">/100</span>
                       </div>
-                      <div className="mt-1"><Badge tone={riskTone(item.riskLevel)}>{item.riskLevel.charAt(0).toUpperCase() + item.riskLevel.slice(1)}</Badge></div>
-                    </td>
-                    <td className="p-4">{categoryLabel(item.category)}</td>
-                    <td className="p-4 max-w-xs truncate text-inksoft">{truncate(item.summary)}</td>
-                    <td className="p-4 text-xs faint">{formatDate(item.createdAt)}</td>
-                    <td className="p-4 text-right"><DeleteAnalysisButton id={item.id} /></td>
-                  </tr>
+                      <div className="mt-1">
+                        <RiskBadge level={item.riskLevel} />
+                      </div>
+                    </TableCell>
+                    <TableCell className="p-4">{categoryLabel(item.category)}</TableCell>
+                    <TableCell className="p-4 max-w-xs truncate text-muted-foreground">{truncate(item.summary)}</TableCell>
+                    <TableCell className="p-4 font-mono text-xs text-muted-foreground">{formatDate(item.createdAt)}</TableCell>
+                    <TableCell className="p-4 text-right"><DeleteAnalysisButton id={item.id} /></TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
+          </Card>
 
           <PaginationControls
             currentPage={currentPage}

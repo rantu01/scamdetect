@@ -12,10 +12,11 @@ import {
 import { getCurrentUser } from '@/lib/dal';
 import * as db from '@/lib/db';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export const metadata = {
   title: 'Dashboard',
-  description: 'Your ScamSathi activity and quick actions.',
+  description: 'Your ScamShield activity and quick actions.',
 };
 
 const quickActions = [
@@ -56,33 +57,42 @@ async function DashboardContent() {
       <div>
         <p className="eyebrow">Your workspace</p>
         <h1 className="section-title mt-2">Welcome, {user.name}</h1>
-        <p className="muted mt-2 text-sm">
+        <p className="muted mt-2 font-mono text-xs">
           Member since {formatDate(user.createdAt)} · Role: {user.role} · Last sign-in: {formatDate(user.lastLoginAt)}
         </p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
-          <div key={stat.label} className="panel p-5">
-            <p className="tnum text-3xl font-semibold">{stat.value}</p>
-            <p className="muted mt-1 text-xs">{stat.label}</p>
-          </div>
+          <Card key={stat.label}>
+            <CardHeader className="pb-1">
+              <CardTitle className="font-mono text-3xl font-semibold tnum">{stat.value}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="muted text-xs">{stat.label}</p>
+            </CardContent>
+          </Card>
         ))}
       </div>
 
       <section aria-labelledby="quick-actions">
-        <h2 id="quick-actions" className="text-sm font-semibold">Quick actions</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <h2 id="quick-actions" className="eyebrow">Quick actions</h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {quickActions.map(({ href, label, icon: Icon }) => (
-            <Link key={label} href={href} className="panel panel-hover flex items-center justify-between gap-3 p-4 text-sm">
-              <span className="flex items-center gap-3"><Icon aria-hidden="true" className="h-4 w-4 text-low" />{label}</span>
-              <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-inkfaint" />
+            <Link key={label} href={href} className="block">
+              <Card className="panel-hover flex flex-row items-center justify-between gap-3 p-4 text-sm font-medium">
+                <span className="flex items-center gap-3">
+                  <Icon aria-hidden="true" className="h-4 w-4 text-[var(--signal-safe)]" />
+                  {label}
+                </span>
+                <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-inkfaint" />
+              </Card>
             </Link>
           ))}
         </div>
       </section>
 
-      <p className="faint text-xs leading-relaxed">
+      <p className="text-xs leading-relaxed text-inkfaint">
         All numbers above are counted from stored records. No sample or placeholder statistics are used.
       </p>
     </div>

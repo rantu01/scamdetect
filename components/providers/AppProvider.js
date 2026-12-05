@@ -6,17 +6,16 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
-  useState,
   useSyncExternalStore,
 } from 'react';
-import { Check, Info, TriangleAlert, X } from 'lucide-react';
+import { toast as sonnerToast } from 'sonner';
+import { Toaster } from '@/components/ui/sonner';
 import { translate } from '@/lib/i18n';
 
 const AppContext = createContext(null);
 
-const LANGUAGE_KEY = 'scamsathi.language';
-const THEME_KEY = 'scamsathi.theme';
+const LANGUAGE_KEY = 'scamshield.language';
+const THEME_KEY = 'scamshield.theme';
 const listeners = new Set();
 
 function subscribePreferences(callback) {
@@ -43,22 +42,23 @@ function writePreference(key, value) {
 }
 
 const getLanguageSnapshot = () => (readPreference(LANGUAGE_KEY, 'en') === 'bn' ? 'bn' : 'en');
-const getThemeSnapshot = () => (readPreference(THEME_KEY, 'dark') === 'light' ? 'light' : 'dark');
+const getThemeSnapshot = () => (readPreference(THEME_KEY, 'light') === 'dark' ? 'dark' : 'light');
 const getServerLanguage = () => 'en';
-const getServerTheme = () => 'dark';
+const getServerTheme = () => 'light';
 
 export function AppProvider({ children }) {
   const language = useSyncExternalStore(subscribePreferences, getLanguageSnapshot, getServerLanguage);
   const theme = useSyncExternalStore(subscribePreferences, getThemeSnapshot, getServerTheme);
-  const [toasts, setToasts] = useState([]);
-  const timers = useRef([]);
 
   useEffect(() => {
     document.documentElement.lang = language === 'bn' ? 'bn' : 'en';
     document.documentElement.dataset.theme = theme;
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
   }, [language, theme]);
-
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const setLanguage = useCallback((next) => {
     if (next === 'en' || next === 'bn') writePreference(LANGUAGE_KEY, next);
@@ -71,13 +71,10 @@ export function AppProvider({ children }) {
   const t = useCallback((key) => translate(language, key), [language]);
 
   const toast = useCallback((message, type = 'info') => {
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setToasts((current) => [...current, { id, message, type }].slice(-4));
-    const timer = setTimeout(() => {
-      setToasts((current) => current.filter((item) => item.id !== id));
-      timers.current = timers.current.filter((item) => item !== timer);
-    }, 5000);
-    timers.current.push(timer);
+    if (type === 'success') sonnerToast.success(message);
+    else if (type === 'error') sonnerToast.error(message);
+    else if (type === 'warning') sonnerToast.warning(message);
+    else sonnerToast.info(message);
   }, []);
 
   const value = useMemo(
@@ -88,32 +85,7 @@ export function AppProvider({ children }) {
   return (
     <AppContext.Provider value={value}>
       {children}
-      <div
-        className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-2 sm:inset-x-auto sm:right-6"
-        aria-live="polite"
-      >
-        {toasts.map((item) => {
-          const Icon = item.type === 'success' ? Check : item.type === 'error' ? TriangleAlert : Info;
-          return (
-            <div
-              key={item.id}
-              role={item.type === 'error' ? 'alert' : 'status'}
-              className="panel pointer-events-auto flex max-w-sm items-start gap-3 px-4 py-3 text-sm"
-            >
-              <Icon aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-low" />
-              <span className="flex-1">{item.message}</span>
-              <button
-                type="button"
-                className="btn-quiet -mx-1 -my-1 px-2 py-1 text-xs"
-                aria-label="Dismiss notification"
-                onClick={() => setToasts((current) => current.filter((entry) => entry.id !== item.id))}
-              >
-                <X aria-hidden="true" className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          );
-        })}
-      </div>
+      <Toaster theme={theme} position="bottom-right" />
     </AppContext.Provider>
   );
 }

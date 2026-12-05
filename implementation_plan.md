@@ -1,4 +1,4 @@
-# ScamSathi — Project Audit & Phased Implementation Plan
+# ScamShield — Project Audit & Phased Implementation Plan
 
 Status: **PHASE 5 COMPLETE** (audit, architecture, UI, backend and core analysis engine verified)
 

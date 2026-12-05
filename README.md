@@ -1,6 +1,6 @@
-# ScamSathi — Bangla-first scam detection toolkit
+# ScamShield — Bangla-first scam detection toolkit
 
-ScamSathi is a cyber-safety web application that helps people in Bangladesh and Bengali-speaking communities recognize suspicious messages, fake job offers, phishing links, and online fraud. It runs a **transparent, deterministic heuristic engine** and returns an explainable risk score with matched indicators, evidence, and safety recommendations — in English and Bangla.
+ScamShield is a cyber-safety web application that helps people in Bangladesh and Bengali-speaking communities recognize suspicious messages, fake job offers, phishing links, and online fraud. It runs a **transparent, deterministic heuristic engine** and returns an explainable risk score with matched indicators, evidence, and safety recommendations — in English and Bangla.
 
 ## What it does
 

@@ -218,8 +218,8 @@ export const safetyArticles = [
     ],
     examples: ['An unexpected invoice attachment from a known contact.', 'A quiz asking for your mother’s name and birth date.'],
     examplesBn: ['পরিচিত যোগাযোগ থেকে অপ্রত্যাশিত ইনভয়েস সংযুক্তি।', 'মায়ের নাম ও জন্মতারিখ চাওয়া কুইজ।'],
-    checklist: ['Update apps and OS', 'Check sender and domain', 'Limit personal sharing', 'Use ScamSathi for doubts'],
-    checklistBn: ['অ্যাপ ও ওএস আপডেট করুন', 'প্রেরক ও ডোমেইন দেখুন', 'ব্যক্তিগত তথ্য কম শেয়ার করুন', 'সন্দেহ হলে ScamSathi ব্যবহার করুন'],
+    checklist: ['Update apps and OS', 'Check sender and domain', 'Limit personal sharing', 'Use ScamShield for doubts'],
+    checklistBn: ['অ্যাপ ও ওএস আপডেট করুন', 'প্রেরক ও ডোমেইন দেখুন', 'ব্যক্তিগত তথ্য কম শেয়ার করুন', 'সন্দেহ হলে ScamShield ব্যবহার করুন'],
   },
 ];
 

@@ -5,8 +5,18 @@ import { Clock } from 'lucide-react';
 import { getCurrentUser } from '@/lib/dal';
 import { listReports } from '@/lib/reports';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Badge } from '@/components/ui/Badge';
-import { ButtonLink } from '@/components/ui/Button';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { RiskBadge } from '@/components/ui/risk-badge';
 import { PaginationControls } from '@/components/ui/PaginationControls';
 import { ReportReviewAction } from '@/components/admin/AdminActions';
 
@@ -59,64 +69,69 @@ async function ReportsContent({ searchParams }) {
             Review community submissions. A report is an allegation until a moderator verifies or rejects it.
           </p>
         </div>
-        <ButtonLink href="/admin" variant="outline">Back to dashboard</ButtonLink>
+        <Button variant="outline" render={<Link href="/admin" />}>Back to dashboard</Button>
       </div>
 
-      <form method="get" action="/admin/reports" className="panel space-y-4 p-5 sm:p-6">
-        <div className="flex flex-wrap items-end gap-3 md:gap-4">
-          <select name="status" defaultValue={status} className="field w-full rounded-lg border border-line bg-surface-1/40 px-3 py-2 text-sm focus:border-low sm:w-auto">
+      <Card className="p-5 sm:p-6">
+        <form key={`${status}-${query}`} method="get" action="/admin/reports" className="flex flex-wrap items-end gap-3 md:gap-4">
+          <select name="status" defaultValue={status} className="field h-9 w-full py-1.5 text-sm sm:w-auto">
             <option value="">All statuses</option>
             {['pending', 'under_investigation', 'verified', 'rejected', 'resolved'].map((value) => (
               <option key={value} value={value}>{STATUS_LABELS[value]}</option>
             ))}
           </select>
-          <input
+          <Input
             name="q"
             defaultValue={query}
             placeholder="Search title or description"
-            className="field w-full rounded-lg border border-line bg-surface-1/40 px-3 py-2 text-sm focus:border-low sm:w-auto lg:w-64"
+            className="h-9 w-full sm:w-auto lg:w-64"
           />
           <div className="flex w-full gap-2 sm:w-auto">
-            <button type="submit" className="btn btn-primary flex-1 px-4 py-2 text-sm sm:flex-initial">Apply</button>
-            <Link href="/admin/reports" className="btn btn-quiet flex-1 px-4 py-2 text-sm sm:flex-initial">Reset</Link>
+            <Button type="submit" className="flex-1 sm:flex-initial">Apply</Button>
+            <Button variant="ghost" render={<Link href="/admin/reports" />} className="flex-1 sm:flex-initial">Reset</Button>
           </div>
-        </div>
-      </form>
+        </form>
+      </Card>
 
-      <p className="muted tnum text-sm">{items.length} of <span className="font-semibold">{total}</span> report{total === 1 ? '' : 's'}</p>
+      <p className="muted font-mono text-xs tnum">{items.length} of <span className="font-semibold text-foreground">{total}</span> report{total === 1 ? '' : 's'}</p>
 
       {items.length === 0 ? (
-        <div className="panel p-10 text-center">
+        <Card className="p-10 text-center">
           <p className="muted text-sm">No reports match these filters.</p>
-        </div>
+        </Card>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-lg border border-line">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-line bg-surface-1/30">
-                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Title</th>
-                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Category</th>
-                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Status</th>
-                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Submitted</th>
-                  <th className="px-4 py-3 text-right text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Review</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
+          <Card className="overflow-hidden py-0">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-secondary/50">
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Title</TableHead>
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Category</TableHead>
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Status</TableHead>
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider">Submitted</TableHead>
+                  <TableHead className="px-4 py-3 text-right font-mono text-[11px] uppercase tracking-wider">Review</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {items.map((report) => (
-                  <tr key={report.id} className="group hover:bg-surface-1/20">
-                    <td className="p-4">{report.title}</td>
-                    <td className="p-4">{report.category.replace(/_/g, ' ')}</td>
-                    <td className="p-4"><Badge tone={report.status === 'rejected' ? 'high' : report.status === 'pending' ? 'mid' : 'low'}>{STATUS_LABELS[report.status]}</Badge></td>
-                    <td className="p-4 text-xs faint">{new Date(report.createdAt).toISOString().slice(0, 10)}</td>
-                    <td className="p-4 text-right">
+                  <TableRow key={report.id}>
+                    <TableCell className="p-4 whitespace-normal font-medium">{report.title}</TableCell>
+                    <TableCell className="p-4">{report.category.replace(/_/g, ' ')}</TableCell>
+                    <TableCell className="p-4">
+                      <RiskBadge
+                        level={report.status === 'rejected' ? 'high' : report.status === 'pending' ? 'medium' : 'low'}
+                        label={STATUS_LABELS[report.status]}
+                      />
+                    </TableCell>
+                    <TableCell className="p-4 font-mono text-xs text-muted-foreground">{new Date(report.createdAt).toISOString().slice(0, 10)}</TableCell>
+                    <TableCell className="p-4 text-right">
                       <ReportReviewAction reportId={report.id} status={report.status} />
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
+          </Card>
 
           <PaginationControls
             currentPage={currentPage}

@@ -2,7 +2,7 @@ import { AuthForm } from '@/components/auth/AuthForm';
 
 export const metadata = {
   title: 'Create an account',
-  description: 'Create a ScamSathi account to save checks and submit reports.',
+  description: 'Create a ScamShield account to save checks and submit reports.',
 };
 
 export default function RegisterPage() {
