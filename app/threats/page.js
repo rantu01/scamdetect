@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
+import { connection } from 'next/server';
 import { Globe } from 'lucide-react';
 import { listThreats } from '@/lib/threats';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -52,6 +53,7 @@ function ThreatsSkeleton() {
 }
 
 async function ThreatsContent({ searchParams }) {
+  await connection();
   const rawParams = (await searchParams) || {};
   const category = typeof rawParams.category === 'string' ? rawParams.category : '';
   const status = typeof rawParams.verificationStatus === 'string' ? rawParams.verificationStatus : '';
