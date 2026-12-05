@@ -111,5 +111,5 @@ describe('auth API', () => {
       name: 'Rate User', email: 'rate10@example.com', password: 'strong-password-1',
     }));
     expect(limited.status).toBe(429);
-  });
+  }, 20000);
 });

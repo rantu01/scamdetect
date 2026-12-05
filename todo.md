@@ -47,11 +47,16 @@ Legend: [ ] planned, [x] verified complete.
 - [x] RBAC matrix tests
 
 ## Phase 8 — Security & performance
-- [ ] Headers/CSP, upload hardening, SSRF re-test, query/index review, lazy imports
+- [x] Headers/CSP, upload hardening, SSRF re-test, query/index review, lazy imports
 
 ## Phase 9 — Final testing
-- [ ] Full test suite + edge cases + mobile sweep; fix actual failures
+- [x] Full test suite + edge cases + mobile sweep; fix actual failures
 
 ## Phase 10 — Competition prep
-- [ ] Five labelled demo scenarios, 2–3 min script
-- [ ] README, demo_guide, presentation_guide, security doc; final honest status update
+- [x] Five labelled demo scenarios (lib/demo-scenarios.js: fake_job, otp, investment, phishing_url, shopping)
+- [x] 2–3 min demo script (demo_guide.md with scenario table and talking points)
+- [x] README (replaced starter with project overview, tech stack, getting started, status)
+- [x] demo_guide.md (live demo script, expected results, honest limitations)
+- [x] presentation_guide.md (deck outline, key numbers, judge Q&A, file references)
+- [x] Security doc (docs/security.md, updated with Phase 8 controls)
+- [x] Final honest status update (progress.md, todo.md)

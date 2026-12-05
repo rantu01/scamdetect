@@ -72,7 +72,7 @@ async function HistoryContent({ searchParams }) {
   const page = Math.max(1, Number.parseInt(params.get('page'), 10) || 1);
   const limit = Math.min(50, Math.max(1, Number.parseInt(params.get('limit'), 10) || 20));
 
-  const filter = buildHistoryFilter(params, user.id);
+  const filter = await buildHistoryFilter(params, user.id);
   const { items, total } = await listAnalyses({ userId: user.id, filter, page, limit });
 
   const totalPages = Math.max(1, Math.ceil(total / limit));

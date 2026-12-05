@@ -11,6 +11,6 @@ export const GET = withErrorHandling(async (request) => {
 
   const { user } = await requireAuth(request);
   const { page, limit: perPage } = pagination(request.nextUrl.searchParams);
-  const filter = buildHistoryFilter(request.nextUrl.searchParams, user.id);
+  const filter = await buildHistoryFilter(request.nextUrl.searchParams, user.id);
   return ok(await listAnalyses({ userId: user.id, filter, page, limit: perPage }));
 });

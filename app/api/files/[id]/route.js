@@ -1,6 +1,6 @@
 import { requireAuth } from '@/lib/auth';
 import { requireObjectId } from '@/lib/validate';
-import { withErrorHandling, errors } from '@/lib/errors';
+import { withErrorHandling, errors, withSecurityHeaders } from '@/lib/errors';
 import { checkRateLimit, clientKey } from '@/lib/rate-limit';
 import { readUpload } from '@/lib/uploads';
 
@@ -11,12 +11,12 @@ export const GET = withErrorHandling(async (request, context) => {
   const { id } = await context.params;
   requireObjectId(id, 'file id');
   const { record, buffer } = await readUpload(id, user);
-  return new Response(new Uint8Array(buffer), {
+  const response = new Response(new Uint8Array(buffer), {
     headers: {
       'Content-Type': record.mime,
       'Content-Disposition': 'inline',
-      'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'private, no-store',
     },
   });
+  return withSecurityHeaders(response);
 });

@@ -98,8 +98,9 @@ describe('RBAC matrix — admin and moderator access boundaries', () => {
     const { token } = await makeUser({ email: 'mod2@example.com', role: 'moderator' });
     const { adminReportsReviewPOST } = await importAdminModules();
 
+    const reporterId = await db.toRef('a'.repeat(24));
     const report = await db.insertOne('scam_reports', {
-      reporterId: db.toRef('a'.repeat(24)),
+      reporterId,
       title: 'Test report',
       description: 'A test report for RBAC verification.',
       category: 'fake_job_offer',
@@ -121,8 +122,9 @@ describe('RBAC matrix — admin and moderator access boundaries', () => {
     const { token } = await makeUser({ email: 'user3@example.com', role: 'user' });
     const { adminReportsReviewPOST } = await importAdminModules();
 
+    const reporterId = await db.toRef('b'.repeat(24));
     const report = await db.insertOne('scam_reports', {
-      reporterId: db.toRef('b'.repeat(24)),
+      reporterId,
       title: 'Test report two',
       description: 'Another test report.',
       category: 'phishing',
@@ -177,9 +179,10 @@ describe('RBAC matrix — admin and moderator access boundaries', () => {
 
   it('lists only own moderation logs for a moderator, all logs for admin', async () => {
     const { listModerationLogs } = await import('@/lib/threats');
+    const moderatorId = await db.toRef('mod-user-id');
     await db.insertOne('moderation_logs', {
       reportId: 'c'.repeat(24),
-      moderatorId: db.toRef('mod-user-id'),
+      moderatorId,
       action: 'admin.report.review',
       createdAt: new Date(),
     });
