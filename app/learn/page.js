@@ -77,7 +77,7 @@ export default function LearnPage() {
   const filtered = articles;
 
   return (
-    <div className="space-y-8">
+    <main className="mx-auto w-full max-w-7xl space-y-8 px-4 py-12 sm:px-6 lg:py-16">
       <div>
         <p className="eyebrow flex items-center gap-2"><BookOpen aria-hidden="true" className="h-3.5 w-3.5" /> <Localized k="learn.title" /></p>
         <h1 className="section-title mt-2"><Localized k="learn.title" /></h1>
@@ -139,6 +139,6 @@ export default function LearnPage() {
           ))}
         </div>
       )}
-    </div>
+    </main>
   );
 }

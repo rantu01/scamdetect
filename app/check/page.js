@@ -16,13 +16,13 @@ export default function CheckPage() {
       <div className="mt-8 grid gap-5 lg:grid-cols-[1.5fr_0.5fr]">
         <ScamChecker id="page-checker" />
         <aside className="panel-flat h-fit p-5">
-          <h2 className="text-sm font-semibold">Later in this toolkit</h2>
+          <h2 className="text-sm font-semibold">Also in this toolkit</h2>
           <ul className="muted mt-3 space-y-2 text-xs leading-relaxed">
-            <li>URL analysis with SSRF protections</li>
-            <li>Screenshot text extraction</li>
-            <li>Community reporting and moderation</li>
+            <li><a href="/analyze/url" className="text-low hover:underline">URL analysis with SSRF protections</a></li>
+            <li><a href="/analyze/image" className="text-low hover:underline">Screenshot OCR text extraction</a></li>
+            <li><a href="/dashboard/reports" className="text-low hover:underline">Community reporting and moderation</a></li>
           </ul>
-          <p className="faint mt-4 text-[0.7rem]">These features are delivered in later development phases and are not advertised as active here.</p>
+          <p className="faint mt-4 text-[0.7rem]">Powered by transparent deterministic rules and free-tier Google Gemini insight.</p>
         </aside>
       </div>
     </main>

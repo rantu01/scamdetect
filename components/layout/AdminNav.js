@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ShieldCheck, Users, Clock, Globe, FileText, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -15,6 +16,7 @@ const ADMIN_ITEMS = [
 ];
 
 export function AdminNav() {
+  const pathname = usePathname();
   const [user, setUser] = useState(null);
   const [open, setOpen] = useState(false);
 
@@ -30,8 +32,12 @@ export function AdminNav() {
       }
     }
     load();
-    return () => { active = false; };
-  }, []);
+    window.addEventListener('scamsathi:auth-changed', load);
+    return () => {
+      active = false;
+      window.removeEventListener('scamsathi:auth-changed', load);
+    };
+  }, [pathname]);
 
   const isStaff = user && (user.role === 'moderator' || user.role === 'admin');
   const isAdmin = user && user.role === 'admin';

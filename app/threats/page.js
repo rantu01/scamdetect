@@ -1,11 +1,11 @@
 import { Suspense } from 'react';
-import { redirect } from 'next/navigation';
-import { Globe, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
+import { Globe } from 'lucide-react';
 import { listThreats } from '@/lib/threats';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Localized } from '@/components/ui/Localized';
+import { PaginationControls } from '@/components/ui/PaginationControls';
 
 const CATEGORY_LABELS = {
   phishing: 'Phishing',
@@ -52,17 +52,17 @@ function ThreatsSkeleton() {
 }
 
 async function ThreatsContent({ searchParams }) {
-  const params = await searchParams;
-  const category = params.get('category');
-  const status = params.get('verificationStatus');
-  const query = params.get('q')?.trim() || '';
-  const page = Math.max(1, Number.parseInt(params.get('page'), 10) || 1);
-  const limit = Math.min(50, Math.max(1, Number.parseInt(params.get('limit'), 10) || 20));
+  const rawParams = (await searchParams) || {};
+  const category = typeof rawParams.category === 'string' ? rawParams.category : '';
+  const status = typeof rawParams.verificationStatus === 'string' ? rawParams.verificationStatus : '';
+  const query = typeof rawParams.q === 'string' ? rawParams.q.trim() : '';
+  const page = Math.max(1, Number.parseInt(rawParams.page, 10) || 1);
+  const limit = Math.min(50, Math.max(1, Number.parseInt(rawParams.limit, 10) || 20));
 
-  const filteredParams = new URLSearchParams(params);
-  if (!category) filteredParams.delete('category');
-  if (!status) filteredParams.delete('verificationStatus');
-  if (!query) filteredParams.delete('q');
+  const filteredParams = new URLSearchParams();
+  if (category) filteredParams.set('category', category);
+  if (status) filteredParams.set('verificationStatus', status);
+  if (query) filteredParams.set('q', query);
 
   const { items, total } = await listThreats({ params: filteredParams, page, limit });
   const totalPages = Math.max(1, Math.ceil(total / limit));
@@ -78,15 +78,15 @@ async function ThreatsContent({ searchParams }) {
         </p>
       </div>
 
-      <form method="get" className="panel p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap gap-3 md:gap-5 items-end">
-          <select name="category" defaultValue={category || ''} className="field text-sm border border-line rounded-lg bg-surface-1/40 px-3 py-2 focus:border-low w-full sm:w-auto">
+      <form key={`${category}-${status}-${query}`} method="get" action="/threats" className="panel space-y-4 p-5 sm:p-6">
+        <div className="flex flex-wrap items-end gap-3 md:gap-4">
+          <select name="category" defaultValue={category} className="field w-full rounded-lg border border-line bg-surface-1/40 px-3 py-2 text-sm focus:border-low sm:w-auto">
             <option value="">All categories</option>
             {Object.keys(CATEGORY_LABELS).map((value) => (
               <option key={value} value={value}>{categoryLabel(value)}</option>
             ))}
           </select>
-          <select name="verificationStatus" defaultValue={status || ''} className="field text-sm border border-line rounded-lg bg-surface-1/40 px-3 py-2 focus:border-low w-full sm:w-auto">
+          <select name="verificationStatus" defaultValue={status} className="field w-full rounded-lg border border-line bg-surface-1/40 px-3 py-2 text-sm focus:border-low sm:w-auto">
             <option value="">All sources</option>
             <option value="verified">Verified</option>
             <option value="reference">Reference patterns</option>
@@ -96,38 +96,42 @@ async function ThreatsContent({ searchParams }) {
             name="q"
             defaultValue={query}
             placeholder="Search domains, patterns, or categories"
-            className="field text-sm border border-line rounded-lg bg-surface-1/40 px-3 py-2 w-full sm:w-auto lg:w-64 focus:border-low"
+            className="field w-full rounded-lg border border-line bg-surface-1/40 px-3 py-2 text-sm focus:border-low sm:w-auto lg:w-64"
           />
-          <div className="flex gap-2 w-full sm:w-auto">
-            <button type="submit" className="btn btn-primary text-sm px-4 py-2 flex-1 sm:flex-initial"><Localized k="history.apply" /></button>
-            <button type="button" className="btn btn-quiet text-sm px-4 py-2 flex-1 sm:flex-initial" onClick={() => (window.location.search = '')}><Localized k="history.reset" /></button>
+          <div className="flex w-full gap-2 sm:w-auto">
+            <button type="submit" className="btn btn-primary flex-1 px-4 py-2 text-sm sm:flex-initial"><Localized k="history.apply" /></button>
+            <Link href="/threats" className="btn btn-quiet flex-1 px-4 py-2 text-sm sm:flex-initial"><Localized k="history.reset" /></Link>
           </div>
         </div>
       </form>
 
       {items.length === 0 ? (
         <div className="panel p-10 text-center">
-          <p className="muted text-sm">{total ? 'No threat records match these filters.' : 'No verified threat records have been published yet.'}</p>
-          {total && <p className="muted mt-2 text-xs"><a href="?" className="text-low underline underline-offset-4">Clear filters</a></p>}
+          <p className="muted text-sm">{total > 0 ? 'No threat records match these filters.' : 'No verified threat records have been published yet.'}</p>
+          {(category || status || query) && (
+            <p className="muted mt-2 text-xs">
+              <Link href="/threats" className="text-low underline underline-offset-4">Clear filters</Link>
+            </p>
+          )}
         </div>
       ) : (
         <>
-          <div className="flex items-center justify-between gap-3 sm:flex-col sm:gap-3">
-            <p className="muted text-sm tnum">
+          <div className="flex items-center justify-between gap-3">
+            <p className="muted tnum text-sm">
               {items.length} of <span className="font-semibold">{total}</span> record{total === 1 ? '' : 's'}
             </p>
           </div>
 
-          <div className="overflow-x-auto border border-line rounded-lg">
+          <div className="overflow-x-auto rounded-lg border border-line">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-line bg-surface-1/30">
-                  <th className="text-left pb-3 text-[0.65rem] font-semibold text-inksoft uppercase tracking-wider">Title</th>
-                  <th className="text-left pb-3 text-[0.65rem] font-semibold text-inksoft uppercase tracking-wider">Category</th>
-                  <th className="text-left pb-3 text-[0.65rem] font-semibold text-inksoft uppercase tracking-wider">Source</th>
-                  <th className="text-left pb-3 text-[0.65rem] font-semibold text-inksoft uppercase tracking-wider">Verification</th>
-                  <th className="text-left pb-3 text-[0.65rem] font-semibold text-inksoft uppercase tracking-wider">Domain</th>
-                  <th className="text-left pb-3 text-[0.65rem] font-semibold text-inksoft uppercase tracking-wider">Reported</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Title</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Category</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Source</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Verification</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Domain</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Reported</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -135,29 +139,22 @@ async function ThreatsContent({ searchParams }) {
                   <tr key={record.id} className="group hover:bg-surface-1/20">
                     <td className="p-4">{truncate(record.title)}</td>
                     <td className="p-4">{categoryLabel(record.category)}</td>
-                    <td className="p-4 faint text-xs">{record.source}</td>
+                    <td className="p-4 text-xs faint">{record.source}</td>
                     <td className="p-4"><Badge tone={STATUS_TONES[record.verificationStatus] || 'neutral'}>{record.verificationStatus}</Badge></td>
-                    <td className="p-4 faint text-xs truncate max-w-xs">{record.domain || '—'}</td>
-                    <td className="p-4 faint text-xs">{formatDate(record.dateReported)}</td>
+                    <td className="p-4 max-w-xs truncate text-xs faint">{record.domain || '—'}</td>
+                    <td className="p-4 text-xs faint">{formatDate(record.dateReported)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
 
-          <div className="mt-5 flex items-center justify-between gap-3 sm:flex-col sm:gap-3">
-            <Button variant="outline" disabled={currentPage === 1} onClick={() => {
-              const url = new URL(window.location);
-              url.searchParams.set('page', String(currentPage - 1));
-              window.location.href = url.toString();
-            }}><Localized k="history.prev" /></Button>
-            <p className="muted text-sm tnum">Page <span className="font-semibold">{currentPage}</span> of {totalPages}</p>
-            <Button variant="outline" disabled={currentPage === totalPages} onClick={() => {
-              const url = new URL(window.location);
-              url.searchParams.set('page', String(currentPage + 1));
-              window.location.href = url.toString();
-            }}><Localized k="history.next" /></Button>
-          </div>
+          <PaginationControls
+            currentPage={currentPage}
+            totalPages={totalPages}
+            basePath="/threats"
+            searchParamsObj={{ category, verificationStatus: status, q: query }}
+          />
         </>
       )}
     </div>

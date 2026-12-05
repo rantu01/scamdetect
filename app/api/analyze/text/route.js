@@ -33,7 +33,15 @@ export const POST = withErrorHandling(async (request) => {
     throw error;
   }
 
-  const ai = await requestAiAssessment({ text: body.text, language: body.language });
+  const ai = await requestAiAssessment({
+    text: body.text,
+    language: body.language,
+    context: {
+      category: result.analysis.category,
+      riskScore: result.analysis.riskScore,
+      inputType: body.inputType || 'text',
+    },
+  });
   if (ai.status !== 'disabled') {
     result.analysis = { ...attachAiAssessment(result.analysis, ai), aiStatus: ai.status };
   }

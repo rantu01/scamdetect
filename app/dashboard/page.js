@@ -21,7 +21,9 @@ export const metadata = {
 const quickActions = [
   { href: '/check', label: 'Check a suspicious message', icon: MessageSquareWarning },
   { href: '/analyze/url', label: 'Analyze a URL', icon: Link2 },
-  { href: '/check', label: 'Upload a screenshot', icon: ImageIcon },
+  { href: '/analyze/image', label: 'Upload a screenshot', icon: ImageIcon },
+  { href: '/dashboard/history', label: 'Analysis history', icon: FileSearch },
+  { href: '/dashboard/reports', label: 'Submit / view scam reports', icon: ArrowUpRight },
   { href: '/learn', label: 'Explore safety guides', icon: BookOpen },
 ];
 

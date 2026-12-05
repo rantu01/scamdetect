@@ -27,12 +27,12 @@ function categoryLabel(value) {
   return CATEGORY_LABELS[value] || value;
 }
 
-function listItems(items, itemsBn) {
+function listItems(items, itemsBn, ordered = false) {
   const source = itemsBn || items;
   return items.map((item, index) => (
-    <li key={index} className="list-disc list-inside text-inksoft">
+    <li key={index} className={ordered ? 'text-inksoft' : 'list-inside list-disc text-inksoft'}>
       <span className="lang-en">{item}</span>
-      <span className="lang-bn">{source[index] || ''}</span>
+      <span className="lang-bn">{source[index] || item}</span>
     </li>
   ));
 }
@@ -43,9 +43,9 @@ export default async function LearnDetailPage({ params }) {
   if (!article) notFound();
 
   return (
-    <div className="space-y-8">
-      <nav className="mt-4">
-        <Link href="/learn" className="text-xs text-inksoft hover:text-ink flex items-center gap-1">
+    <main className="mx-auto w-full max-w-4xl space-y-8 px-4 py-12 sm:px-6 lg:py-16">
+      <nav>
+        <Link href="/learn" className="inline-flex items-center gap-1.5 text-xs text-inksoft hover:text-ink">
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Back to guides
         </Link>
       </nav>
@@ -56,10 +56,10 @@ export default async function LearnDetailPage({ params }) {
           <span className="lang-en">{article.title}</span>
           <span className="lang-bn">{article.titleBn || article.title}</span>
         </h1>
-        <p className="muted mt-2 text-sm flex items-center gap-2">
+        <div className="mt-2 flex items-center gap-2">
           <Badge tone="neutral">{categoryLabel(article.category)}</Badge>
-        </p>
-        <p className="muted mt-3 text-sm leading-relaxed max-w-2xl">
+        </div>
+        <p className="muted mt-3 max-w-2xl text-sm leading-relaxed">
           <span className="lang-en">{article.description}</span>
           <span className="lang-bn">{article.descriptionBn || article.description}</span>
         </p>
@@ -70,27 +70,36 @@ export default async function LearnDetailPage({ params }) {
         <ul className="space-y-3 text-sm leading-relaxed">{listItems(article.body, article.bodyBn)}</ul>
       </section>
 
-      {article.examples.length && (
+      {article.examples?.length > 0 && (
         <section className="panel p-5 sm:p-6">
           <p className="eyebrow mb-3">Examples</p>
           <ul className="space-y-2 text-sm leading-relaxed text-inksoft">
-            {listItems(article.examples, article.examplesBn).map((item, index) => (
-              <li key={index} className="flex gap-2">
-                <span className="shrink-0 text-[0.7rem]">“</span>{item}
-              </li>
-            ))}
+            {article.examples.map((item, index) => {
+              const source = article.examplesBn || article.examples;
+              return (
+                <li key={index} className="flex gap-2 rounded-lg border border-line bg-surface-1/30 px-3 py-2">
+                  <span className="shrink-0 text-low">“</span>
+                  <span>
+                    <span className="lang-en">{item}</span>
+                    <span className="lang-bn">{source[index] || item}</span>
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
 
       <section className="panel p-5 sm:p-6">
         <p className="eyebrow mb-3">Checklist</p>
-        <ol className="space-y-2 text-sm leading-relaxed list-decimal list-inside text-inksoft">{listItems(article.checklist, article.checklistBn)}</ol>
+        <ol className="list-inside list-decimal space-y-2 text-sm leading-relaxed text-inksoft">
+          {listItems(article.checklist, article.checklistBn, true)}
+        </ol>
       </section>
 
-      <p className="faint text-[0.7rem] text-center">
+      <p className="faint text-center text-[0.7rem]">
         General guidance only. Always verify independently before sending money or sharing personal information.
       </p>
-    </div>
+    </main>
   );
 }

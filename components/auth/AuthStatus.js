@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { LogOut } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
 
 export function AuthStatus({ mobile = false, onNavigate }) {
   const { t, toast } = useApp();
   const router = useRouter();
+  const pathname = usePathname();
   const [user, setUser] = useState(null);
 
   useEffect(() => {
@@ -23,13 +24,18 @@ export function AuthStatus({ mobile = false, onNavigate }) {
       }
     }
     load();
-    return () => { active = false; };
-  }, []);
+    window.addEventListener('scamsathi:auth-changed', load);
+    return () => {
+      active = false;
+      window.removeEventListener('scamsathi:auth-changed', load);
+    };
+  }, [pathname]);
 
   async function logout() {
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
       setUser(null);
+      window.dispatchEvent(new CustomEvent('scamsathi:auth-changed'));
       toast('You have been signed out.', 'success');
       router.refresh();
     } catch {

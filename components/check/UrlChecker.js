@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ArrowRight, Link2, Loader2, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { AiInsightCard } from '@/components/check/AiInsightCard';
 import { useApp } from '@/components/providers/AppProvider';
 import { demoScenarios } from '@/lib/demo-scenarios';
 
@@ -37,6 +38,7 @@ export function UrlChecker() {
         return;
       }
       setResult(payload.data.analysis);
+      window.dispatchEvent(new CustomEvent('scamsathi:analysis-complete'));
     } catch {
       setError(t('check.error.generic'));
     } finally {
@@ -119,6 +121,7 @@ export function UrlChecker() {
           </dl>
 
           <p className="muted mt-4 text-sm leading-relaxed">{result.explanation}</p>
+          <AiInsightCard aiAssessment={result.aiAssessment} />
 
           <h4 className="mt-5 text-xs font-semibold uppercase tracking-wider text-inksoft">{t('check.signals')}</h4>
           {result.detectedSignals?.length ? (

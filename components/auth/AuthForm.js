@@ -36,8 +36,9 @@ export function AuthForm({ mode }) {
         return;
       }
       toast(isRegister ? 'Account created. Welcome to ScamSathi.' : 'Signed in successfully.', 'success');
+      window.dispatchEvent(new CustomEvent('scamsathi:auth-changed'));
       router.refresh();
-      router.push('/');
+      router.push('/dashboard');
     } catch {
       setError('Network error. Please try again.');
     } finally {

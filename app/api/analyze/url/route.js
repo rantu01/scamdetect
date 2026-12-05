@@ -6,6 +6,7 @@ import { auditRequest } from '@/lib/audit';
 import { urlAnalysisSchema } from '@/lib/analysis/schemas';
 import { analyzeUrl, normalizeError } from '@/lib/analysis/url';
 import { persistAnalysis, reputationLookup } from '@/lib/analysis/store';
+import { requestAiAssessment, attachAiAssessment } from '@/lib/analysis/ai-provider';
 
 export const POST = withErrorHandling(async (request) => {
   assertSameOrigin(request);
@@ -29,6 +30,19 @@ export const POST = withErrorHandling(async (request) => {
     });
   } catch (error) {
     throw errors.badRequest(normalizeError(error));
+  }
+
+  const ai = await requestAiAssessment({
+    text: `URL: ${result.parsedUrl?.normalized || body.url}\nDomain: ${result.parsedUrl?.host || ''}\nSignals: ${result.analysis.detectedSignals.map((s) => s.name).join(', ') || 'none'}`,
+    language: body.language,
+    context: {
+      category: result.analysis.category,
+      riskScore: result.analysis.riskScore,
+      inputType: 'url',
+    },
+  });
+  if (ai.status !== 'disabled') {
+    result.analysis = { ...attachAiAssessment(result.analysis, ai), aiStatus: ai.status };
   }
 
   const saved = await persistAnalysis(context?.user?.id, result);

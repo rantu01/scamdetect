@@ -1,11 +1,11 @@
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
-import { Clock, ShieldCheck, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { getCurrentUser } from '@/lib/dal';
-import { listModerationLogs } from '@/lib/threats';
+import * as db from '@/lib/db';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/Button';
+import { PaginationControls } from '@/components/ui/PaginationControls';
 
 function AuditSkeleton() {
   return (
@@ -17,19 +17,29 @@ function AuditSkeleton() {
 }
 
 async function AuditContent({ searchParams }) {
-  const params = await searchParams;
+  const rawParams = (await searchParams) || {};
   const user = await getCurrentUser();
   if (!user) redirect('/login?next=/admin/audit');
   if (user.role !== 'moderator' && user.role !== 'admin') redirect('/dashboard');
 
-  const page = Math.max(1, Number.parseInt(params.get('page'), 10) || 1);
-  const limit = Math.min(50, Math.max(1, Number.parseInt(params.get('limit'), 10) || 20));
+  const page = Math.max(1, Number.parseInt(rawParams.page, 10) || 1);
+  const limit = Math.min(50, Math.max(1, Number.parseInt(rawParams.limit, 10) || 20));
 
-  const { items, total } = await listModerationLogs({ user, page, limit });
+  const filter = user.role === 'admin' ? {} : { actorId: await db.toRef(user.id) };
+  const [items, total] = await Promise.all([
+    db.findMany('audit_logs', { filter, sort: { createdAt: -1 }, skip: (page - 1) * limit, limit }),
+    db.count('audit_logs', filter),
+  ]);
+
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const currentPage = Math.min(page, totalPages);
 
   const ACTION_LABELS = {
+    'auth.login': 'Signed in',
+    'auth.register': 'Registered',
+    'analysis.text': 'Text analysis',
+    'analysis.url': 'URL analysis',
+    'analysis.image': 'Image OCR analysis',
     'admin.report.review': 'Report reviewed',
     'admin.threat.review': 'Threat reviewed',
     'admin.threat.archive': 'Threat archived',
@@ -39,8 +49,8 @@ async function AuditContent({ searchParams }) {
   };
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
-      <div className="flex items-start justify-between gap-4 sm:flex-col sm:gap-3">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="eyebrow flex items-center gap-2"><FileText aria-hidden="true" className="h-3.5 w-3.5" /> Audit log</p>
           <h1 className="section-title mt-2">Audit log</h1>
@@ -48,57 +58,57 @@ async function AuditContent({ searchParams }) {
             Moderation and administrative actions. Non-admins see only their own actions.
           </p>
         </div>
-        <Button asChild><a href="/admin">Back to dashboard</a></Button>
+        <ButtonLink href="/admin" variant="outline">Back to dashboard</ButtonLink>
       </div>
 
-      <p className="muted text-sm tnum">{items.length} of <span className="font-semibold">{total}</span> entr{total === 1 ? 'y' : 'ies'}</p>
+      <p className="muted tnum text-sm">{items.length} of <span className="font-semibold">{total}</span> entr{total === 1 ? 'y' : 'ies'}</p>
 
       {items.length === 0 ? (
-        <div className="mt-5 panel p-10 text-center">
+        <div className="panel p-10 text-center">
           <p className="muted text-sm">No audit entries yet.</p>
         </div>
       ) : (
         <>
-          <div className="mt-5 overflow-x-auto border border-line rounded-lg">
+          <div className="overflow-x-auto rounded-lg border border-line">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-line bg-surface-1/30">
-                  <th className="text-left pb-3 text-[0.65rem] font-semibold text-inksoft uppercase tracking-wider">Action</th>
-                  <th className="text-left pb-3 text-[0.65rem] font-semibold text-inksoft uppercase tracking-wider">Target</th>
-                  <th className="text-left pb-3 text-[0.65rem] font-semibold text-inksoft uppercase tracking-wider">Actor</th>
-                  <th className="text-left pb-3 text-[0.65rem] font-semibold text-inksoft uppercase tracking-wider">When</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Action</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Target</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Actor</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">When</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {items.map((entry) => (
-                  <tr key={`${entry.createdAt}-${entry.action}`} className="group hover:bg-surface-1/20">
+                  <tr key={entry.id} className="group hover:bg-surface-1/20">
                     <td className="p-4">{ACTION_LABELS[entry.action] || entry.action}</td>
-                    <td className="p-4 faint text-xs">{entry.targetType || '-'}: {entry.targetId || '-'}</td>
-                    <td className="p-4 faint text-xs">{String(entry.actorId).slice(0, 8)}…</td>
-                    <td className="p-4 faint text-xs">{new Date(entry.createdAt).toISOString().slice(0, 16)}</td>
+                    <td className="p-4 text-xs faint">{entry.targetType || '—'}: {entry.targetId || '—'}</td>
+                    <td className="p-4 text-xs faint">{entry.actorId ? `${String(entry.actorId).slice(0, 8)}…` : 'guest'}</td>
+                    <td className="p-4 text-xs faint">{entry.createdAt ? new Date(entry.createdAt).toISOString().slice(0, 16).replace('T', ' ') : '—'}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
 
-          <div className="mt-5 flex items-center justify-between gap-3 sm:flex-col sm:gap-3">
-            <Button variant="outline" disabled={currentPage === 1}>Prev</Button>
-            <p className="muted text-sm tnum">Page <span className="font-semibold">{currentPage}</span> of {totalPages}</p>
-            <Button variant="outline" disabled={currentPage === totalPages}>Next</Button>
-          </div>
+          <PaginationControls
+            currentPage={currentPage}
+            totalPages={totalPages}
+            basePath="/admin/audit"
+          />
         </>
       )}
-    </main>
+    </div>
   );
 }
 
 export default function AuditPage({ searchParams }) {
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+    <main className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
       <Suspense fallback={<AuditSkeleton />}>
         <AuditContent searchParams={searchParams} />
       </Suspense>
-    </div>
+    </main>
   );
 }

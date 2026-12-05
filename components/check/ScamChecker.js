@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Loader2, RotateCcw, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { AiInsightCard } from '@/components/check/AiInsightCard';
 import { useApp } from '@/components/providers/AppProvider';
 import { sampleText } from '@/lib/demo-scenarios';
 
@@ -44,7 +45,8 @@ export function ScamChecker({ initialText = '', autoRun = false, showSample = tr
           : t('check.error.generic'));
         return;
       }
-      setResult(payload.analysis);
+      setResult(payload.data?.analysis || payload.analysis || null);
+      window.dispatchEvent(new CustomEvent('scamsathi:analysis-complete'));
     } catch {
       setError(t('check.error.generic'));
     } finally {
@@ -133,6 +135,7 @@ export function ScamChecker({ initialText = '', autoRun = false, showSample = tr
           </div>
 
           <p className="muted mt-3 text-sm leading-relaxed">{result.explanation}</p>
+          <AiInsightCard aiAssessment={result.aiAssessment} />
 
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <div>

@@ -5,6 +5,7 @@ import { Image as ImageIcon, Loader2, ScanSearch } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { AiInsightCard } from '@/components/check/AiInsightCard';
 import { useApp } from '@/components/providers/AppProvider';
 
 function HighlightedText({ text, phrases = [] }) {
@@ -59,6 +60,7 @@ export function ImageChecker() {
       setExtracted(payload.data.extractedText || '');
       setPhrases(payload.data.suspiciousPhrases || []);
       setResult(payload.data.analysis);
+      window.dispatchEvent(new CustomEvent('scamsathi:analysis-complete'));
     } catch {
       setError(t('check.error.generic'));
     } finally {
@@ -85,6 +87,7 @@ export function ImageChecker() {
       setPhrases(payload.data.analysis.detectedSignals.map((signal) => signal.evidence).filter(Boolean));
       setResult(payload.data.analysis);
       setShowManual(false);
+      window.dispatchEvent(new CustomEvent('scamsathi:analysis-complete'));
     } catch {
       setError(t('check.error.generic'));
     } finally {
@@ -149,6 +152,7 @@ export function ImageChecker() {
             </div>
           </div>
           <p className="muted mt-3 text-sm leading-relaxed">{result.explanation}</p>
+          <AiInsightCard aiAssessment={result.aiAssessment} />
 
           {extracted && (
             <div className="mt-4">

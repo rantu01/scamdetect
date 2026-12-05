@@ -1,5 +1,5 @@
 import { ok, withErrorHandling } from '@/lib/errors';
-import { requireAuth } from '@/lib/auth';
+import { assertSameOrigin, requireAuth } from '@/lib/auth';
 import { checkRateLimit, clientKey } from '@/lib/rate-limit';
 import { errors } from '@/lib/errors';
 import * as db from '@/lib/db';
@@ -20,6 +20,7 @@ export const GET = withErrorHandling(async (request) => {
 });
 
 export const POST = withErrorHandling(async (request) => {
+  assertSameOrigin(request);
   const { user } = await requireAuth(request, ['admin']);
   const body = await request.json().catch(() => ({}));
   if (!body.key || typeof body.key !== 'string') throw errors.badRequest('Key is required');
@@ -32,6 +33,7 @@ export const POST = withErrorHandling(async (request) => {
 });
 
 export const PATCH = withErrorHandling(async (request) => {
+  assertSameOrigin(request);
   const { user } = await requireAuth(request, ['admin']);
   const body = await request.json().catch(() => ({}));
   if (!body.key || typeof body.key !== 'string') throw errors.badRequest('Key is required');
@@ -40,6 +42,7 @@ export const PATCH = withErrorHandling(async (request) => {
 });
 
 export const DELETE = withErrorHandling(async (request) => {
+  assertSameOrigin(request);
   const { user } = await requireAuth(request, ['admin']);
   const params = request.nextUrl.searchParams;
   const key = params.get('key');

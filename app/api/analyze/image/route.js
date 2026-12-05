@@ -6,6 +6,7 @@ import { auditRequest } from '@/lib/audit';
 import { saveUpload, validateImage } from '@/lib/uploads';
 import { analyzeImage, OcrUnavailableError } from '@/lib/analysis/image';
 import { persistAnalysis } from '@/lib/analysis/store';
+import { requestAiAssessment, attachAiAssessment } from '@/lib/analysis/ai-provider';
 
 export const POST = withErrorHandling(async (request) => {
   assertSameOrigin(request);
@@ -34,6 +35,19 @@ export const POST = withErrorHandling(async (request) => {
     }
     if (error?.code === 'VALIDATION_ERROR') throw error;
     throw new ApiError(503, 'OCR_UNAVAILABLE', 'OCR processing failed. Paste the text manually instead.');
+  }
+
+  const ai = await requestAiAssessment({
+    text: result.extractedText,
+    language,
+    context: {
+      category: result.analysis.category,
+      riskScore: result.analysis.riskScore,
+      inputType: 'image',
+    },
+  });
+  if (ai.status !== 'disabled') {
+    result.analysis = { ...attachAiAssessment(result.analysis, ai), aiStatus: ai.status };
   }
 
   const upload = await saveUpload({ buffer, mime: file.type, userId: user.id, purpose: 'ocr' });

@@ -1,12 +1,13 @@
 import { Suspense } from 'react';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Filter, Printer, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Filter, Clock } from 'lucide-react';
 import { getCurrentUser } from '@/lib/dal';
 import { buildHistoryFilter, listAnalyses } from '@/lib/analysis/store';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Localized } from '@/components/ui/Localized';
+import { PaginationControls, PrintButton } from '@/components/ui/PaginationControls';
 import { DeleteAnalysisButton } from './delete-button';
 
 const CATEGORY_LABELS = {
@@ -62,17 +63,17 @@ function HistorySkeleton() {
 }
 
 async function HistoryContent({ searchParams }) {
-  const params = await searchParams;
+  const rawParams = (await searchParams) || {};
   const user = await getCurrentUser();
   if (!user) redirect('/login?next=/dashboard/history');
 
-  const riskLevel = params.get('riskLevel');
-  const category = params.get('category');
-  const query = params.get('q')?.trim() || '';
-  const page = Math.max(1, Number.parseInt(params.get('page'), 10) || 1);
-  const limit = Math.min(50, Math.max(1, Number.parseInt(params.get('limit'), 10) || 20));
+  const riskLevel = typeof rawParams.riskLevel === 'string' ? rawParams.riskLevel : '';
+  const category = typeof rawParams.category === 'string' ? rawParams.category : '';
+  const query = typeof rawParams.q === 'string' ? rawParams.q.trim() : '';
+  const page = Math.max(1, Number.parseInt(rawParams.page, 10) || 1);
+  const limit = Math.min(50, Math.max(1, Number.parseInt(rawParams.limit, 10) || 20));
 
-  const filter = await buildHistoryFilter(params, user.id);
+  const filter = await buildHistoryFilter(rawParams, user.id);
   const { items, total } = await listAnalyses({ userId: user.id, filter, page, limit });
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
@@ -88,20 +89,20 @@ async function HistoryContent({ searchParams }) {
         </p>
       </div>
 
-      <form method="get" className="panel p-5 sm:p-6 space-y-4">
-        <div className="flex items-start justify-between gap-4 sm:flex-col sm:gap-3">
+      <form method="get" action="/dashboard/history" className="panel space-y-4 p-5 sm:p-6">
+        <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <Filter aria-hidden="true" className="h-4 w-4 shrink-0 text-low" />
             <span className="text-sm font-semibold"><Localized k="history.filters" /></span>
           </div>
-          <div className="flex flex-wrap gap-3 md:gap-5">
-            <select name="riskLevel" defaultValue={riskLevel || ''} className="field text-sm border border-line rounded-lg bg-surface-1/40 px-3 py-2 focus:border-low">
+          <div className="flex flex-wrap gap-3 md:gap-4">
+            <select name="riskLevel" defaultValue={riskLevel} className="field w-full rounded-lg border border-line bg-surface-1/40 px-3 py-2 text-sm focus:border-low sm:w-auto">
               <option value="">All risk levels</option>
               {RISK_LEVELS.map((level) => (
                 <option key={level} value={level}>{level.charAt(0).toUpperCase() + level.slice(1)}</option>
               ))}
             </select>
-            <select name="category" defaultValue={category || ''} className="field text-sm border border-line rounded-lg bg-surface-1/40 px-3 py-2 focus:border-low">
+            <select name="category" defaultValue={category} className="field w-full rounded-lg border border-line bg-surface-1/40 px-3 py-2 text-sm focus:border-low sm:w-auto">
               <option value="">All categories</option>
               {CATEGORIES.map((value) => (
                 <option key={value} value={value}>{categoryLabel(value)}</option>
@@ -111,54 +112,56 @@ async function HistoryContent({ searchParams }) {
               name="q"
               defaultValue={query}
               placeholder="Search summary or category"
-              className="field text-sm border border-line rounded-lg bg-surface-1/40 px-3 py-2 w-48 focus:border-low"
+              className="field w-full rounded-lg border border-line bg-surface-1/40 px-3 py-2 text-sm focus:border-low sm:w-56"
             />
-            <button type="submit" className="btn btn-primary text-sm px-4 py-2"><Localized k="history.apply" /></button>
-            <button type="button" className="btn btn-quiet text-sm px-4 py-2" onClick={() => (window.location.search = '')}><Localized k="history.reset" /></button>
+            <button type="submit" className="btn btn-primary px-4 py-2 text-sm"><Localized k="history.apply" /></button>
+            <Link href="/dashboard/history" className="btn btn-quiet px-4 py-2 text-sm"><Localized k="history.reset" /></Link>
           </div>
         </div>
       </form>
 
       {items.length === 0 ? (
         <div className="panel p-10 text-center">
-          <p className="muted text-sm">{total ? 'No analyses match these filters.' : 'You have not run any analyses yet.'}</p>
-          {total && <p className="muted mt-2 text-xs"><a href="?" className="text-low underline underline-offset-4">Clear filters</a></p>}
+          <p className="muted text-sm">{total > 0 ? 'No analyses match these filters.' : 'You have not run any analyses yet.'}</p>
+          {(riskLevel || category || query) && (
+            <p className="muted mt-2 text-xs">
+              <Link href="/dashboard/history" className="text-low underline underline-offset-4">Clear filters</Link>
+            </p>
+          )}
         </div>
       ) : (
         <>
-          <div className="flex items-center justify-between gap-3 sm:flex-col sm:gap-3">
-            <p className="muted text-sm tnum">
-              {items.length} of <span className="font-semibold">{total}</span> analysis{total === 1 ? '' : 's'}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="muted tnum text-sm">
+              {items.length} of <span className="font-semibold">{total}</span> analys{total === 1 ? 'is' : 'es'}
             </p>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" onClick={() => window.print()} title="Print / save as PDF">
-                <Printer className="mr-2 h-3.5 w-3.5" aria-hidden="true" /> Print / save as PDF
-              </Button>
-            </div>
+            <PrintButton />
           </div>
 
-          <div className="overflow-x-auto border border-line rounded-lg">
+          <div className="overflow-x-auto rounded-lg border border-line">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-line bg-surface-1/30">
-                  <th className="text-left pb-3 text-[0.65rem] font-semibold text-inksoft uppercase tracking-wider">Score</th>
-                  <th className="text-left pb-3 text-[0.65rem] font-semibold text-inksoft uppercase tracking-wider">Category</th>
-                  <th className="text-left pb-3 text-[0.65rem] font-semibold text-inksoft uppercase tracking-wider">Summary</th>
-                  <th className="text-left pb-3 text-[0.65rem] font-semibold text-inksoft uppercase tracking-wider">Date</th>
-                  <th className="text-right pb-3 text-[0.65rem] font-semibold text-inksoft uppercase tracking-wider">Action</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Score</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Category</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Summary</th>
+                  <th className="px-4 py-3 text-left text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Date</th>
+                  <th className="px-4 py-3 text-right text-[0.65rem] font-semibold uppercase tracking-wider text-inksoft">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {items.map((item) => (
                   <tr key={item.id} className="group hover:bg-surface-1/20">
                     <td className="p-4">
-                      <div className="tnum text-xl font-bold">{item.riskScore}</div>
-                      <span className="faint text-[0.65rem]">/100</span>
+                      <div className="flex items-baseline gap-1">
+                        <span className="tnum text-xl font-bold">{item.riskScore}</span>
+                        <span className="faint text-[0.65rem]">/100</span>
+                      </div>
                       <div className="mt-1"><Badge tone={riskTone(item.riskLevel)}>{item.riskLevel.charAt(0).toUpperCase() + item.riskLevel.slice(1)}</Badge></div>
                     </td>
                     <td className="p-4">{categoryLabel(item.category)}</td>
-                    <td className="p-4 text-inksoft truncate max-w-xs">{truncate(item.summary)}</td>
-                    <td className="p-4 faint text-xs">{formatDate(item.createdAt)}</td>
+                    <td className="p-4 max-w-xs truncate text-inksoft">{truncate(item.summary)}</td>
+                    <td className="p-4 text-xs faint">{formatDate(item.createdAt)}</td>
                     <td className="p-4 text-right"><DeleteAnalysisButton id={item.id} /></td>
                   </tr>
                 ))}
@@ -166,19 +169,12 @@ async function HistoryContent({ searchParams }) {
             </table>
           </div>
 
-          <div className="mt-5 flex items-center justify-between gap-3 sm:flex-col sm:gap-3">
-            <Button variant="outline" disabled={currentPage === 1} onClick={() => {
-              const url = new URL(window.location);
-              url.searchParams.set('page', String(currentPage - 1));
-              window.location.href = url.toString();
-            }}><Localized k="history.prev" /></Button>
-            <p className="muted text-sm tnum">Page <span className="font-semibold">{currentPage}</span> of {totalPages}</p>
-            <Button variant="outline" disabled={currentPage === totalPages} onClick={() => {
-              const url = new URL(window.location);
-              url.searchParams.set('page', String(currentPage + 1));
-              window.location.href = url.toString();
-            }}><Localized k="history.next" /></Button>
-          </div>
+          <PaginationControls
+            currentPage={currentPage}
+            totalPages={totalPages}
+            basePath="/dashboard/history"
+            searchParamsObj={{ riskLevel, category, q: query }}
+          />
         </>
       )}
     </div>

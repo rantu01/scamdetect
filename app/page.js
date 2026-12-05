@@ -66,58 +66,30 @@ function SectionHeading({ id, kicker, titleKey, subtitleKey }) {
 export default function Home() {
   return (
     <main>
-      {/* 1. Hero */}
-      <section className="relative overflow-hidden border-b border-line">
-        <div className="pointer-events-none absolute inset-0 stage-glow opacity-60" aria-hidden="true" />
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:py-24">
+      {/* 1. Cyber Defense Command Center (matches reference video) */}
+      <TelemetryBoard />
+
+      {/* 2. Interactive checker + quick tools */}
+      <section id="check" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-16 sm:px-6 lg:py-20">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="badge badge-low"><ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" /><Localized k="hero.badge" /></span>
-            <h1 className="mt-6 max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-              <Localized k="hero.title" />
-            </h1>
-            <p className="muted mt-5 max-w-2xl text-base leading-relaxed sm:text-lg">
-              <Localized k="hero.subtitle" />
-            </p>
-            <p className="faint mt-3 text-sm font-medium"><Localized k="hero.disclaimer" /></p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="#check"><ScanSearch aria-hidden="true" className="h-4 w-4" /><Localized k="hero.primary" /></ButtonLink>
-              <ButtonLink href="#learn" variant="outline"><BookOpen aria-hidden="true" className="h-4 w-4" /><Localized k="hero.secondary" /></ButtonLink>
-            </div>
+            <h2 className="section-title mt-3 max-w-2xl"><Localized k="hero.title" /></h2>
+            <p className="muted mt-2 max-w-2xl text-sm leading-relaxed sm:text-base"><Localized k="hero.subtitle" /></p>
           </div>
-
-          <div className="panel relative self-center overflow-hidden p-5 sm:p-6">
-            <div className="flex items-center justify-between">
-              <span className="badge"><Localized k="example.label" /></span>
-              <span className="faint text-xs tnum">01 / 05</span>
-            </div>
-            <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-inksoft">Sample input</p>
-            <blockquote className="mt-2 rounded-xl border border-line bg-surface-1/50 p-4 text-sm leading-relaxed text-inksoft">
-              {sampleText}
-            </blockquote>
-            <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-lg border border-line p-2"><p className="tnum text-lg font-semibold text-low">—</p><p className="faint text-[0.65rem]">Score</p></div>
-              <div className="rounded-lg border border-line p-2"><p className="tnum text-lg font-semibold text-mid">—</p><p className="faint text-[0.65rem]">Signals</p></div>
-              <div className="rounded-lg border border-line p-2"><p className="tnum text-lg font-semibold text-high">—</p><p className="faint text-[0.65rem]">Category</p></div>
-            </div>
-            <p className="faint mt-3 text-[0.7rem] leading-relaxed">
-              Results appear only after the real engine runs — see the live example below.
-            </p>
-            <Link href="#example" className="btn btn-outline mt-4 w-full">
-              <Localized k="example.run" /><ArrowRight aria-hidden="true" className="h-4 w-4" />
-            </Link>
+          <div className="flex flex-wrap gap-2.5">
+            <ButtonLink href="/analyze/url" variant="outline"><Link2 aria-hidden="true" className="h-4 w-4" />URL Scanner</ButtonLink>
+            <ButtonLink href="/analyze/image" variant="outline"><ImageIcon aria-hidden="true" className="h-4 w-4" />Screenshot OCR</ButtonLink>
           </div>
         </div>
-      </section>
 
-      {/* 2. Interactive checker */}
-      <section id="check" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-16 sm:px-6 lg:py-20">
         <div className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
           <ScamChecker />
           <aside className="panel-flat p-5 sm:p-6 lg:self-start">
-            <h2 className="text-sm font-semibold">What you will see</h2>
+            <h3 className="text-sm font-semibold">What you will see</h3>
             <ul className="mt-4 space-y-4">
               {[
-                { icon: ScanSearch, title: 'A transparent score', body: 'Every point is linked to a named indicator.' },
+                { icon: ScanSearch, title: 'A transparent score', body: 'Every point is linked to a named indicator plus free-tier Gemini AI context.' },
                 { icon: Languages, title: 'Bangla or English', body: 'Switch language at any time in the top bar.' },
                 { icon: LockKeyhole, title: 'Private by default', body: 'Guest checks are not saved to any database.' },
               ].map(({ icon: Icon, title, body }) => (
@@ -127,6 +99,11 @@ export default function Home() {
                 </li>
               ))}
             </ul>
+            <div className="mt-6 border-t border-line pt-4">
+              <ButtonLink href="/threats" variant="outline" className="w-full">
+                <Globe2 aria-hidden="true" className="h-4 w-4" />Explore threat database
+              </ButtonLink>
+            </div>
           </aside>
         </div>
       </section>
@@ -174,7 +151,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. Community threat intelligence + telemetry */}
+      {/* 6. Community threat intelligence overview */}
       <section id="threat-intelligence" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-16 sm:px-6 lg:py-20">
         <SectionHeading kicker="intel.title" titleKey="intel.title" subtitleKey="intel.subtitle" />
         <div className="mt-10 grid gap-4 lg:grid-cols-3">
@@ -190,18 +167,13 @@ export default function Home() {
             </div>
           ))}
         </div>
-        <p className="faint mt-4 text-xs"><Localized k="intel.provenance" /></p>
-
-        <div className="mt-8">
-          <TelemetryBoard />
-        </div>
-        <div className="panel mt-4 flex flex-wrap items-center justify-between gap-3 p-5">
-          <p className="muted max-w-xl text-sm leading-relaxed"><Localized k="intel.empty" /></p>
+        <div className="panel mt-6 flex flex-wrap items-center justify-between gap-3 p-5">
+          <p className="muted max-w-xl text-sm leading-relaxed"><Localized k="intel.provenance" /></p>
           <ButtonLink href="/threats" variant="outline" className="shrink-0"><Globe2 aria-hidden="true" className="h-4 w-4" />Explore database</ButtonLink>
         </div>
       </section>
 
-      {/* 7. Cyber safety statistics — primary sources, no invented numbers */}
+      {/* 7. Cyber safety statistics — primary sources */}
       <section id="sources" className="scroll-mt-20 border-y border-line bg-surface-1/30 py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <SectionHeading kicker="stats.title" titleKey="stats.title" subtitleKey="stats.subtitle" />
