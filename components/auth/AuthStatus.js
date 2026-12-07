@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { LogOut, User } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
 import { Button } from '@/components/ui/button';
+import { getUserDisplayName } from '@/lib/user';
 
 export function AuthStatus({ mobile = false, onNavigate }) {
   const { t, toast } = useApp();
@@ -54,7 +55,7 @@ export function AuthStatus({ mobile = false, onNavigate }) {
           render={<Link href="/dashboard" onClick={onNavigate} title={user.email} />}
         >
           <User aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">{user.name}</span>
+          <span className="truncate">{getUserDisplayName(user)}</span>
         </Button>
         <Button
           variant="outline"

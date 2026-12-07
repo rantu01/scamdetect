@@ -44,6 +44,22 @@ describe('file-backed development repository', () => {
     expect(found.tags).toEqual(['verified']);
   });
 
+  it('updates all matching documents', async () => {
+    await db.insertOne('service_sos_contacts', { userId: 'owner', isPrimary: true });
+    await db.insertOne('service_sos_contacts', { userId: 'owner', isPrimary: true });
+    await db.insertOne('service_sos_contacts', { userId: 'other', isPrimary: true });
+
+    await expect(
+      db.updateMany('service_sos_contacts', { userId: 'owner' }, { $set: { isPrimary: false } }),
+    ).resolves.toEqual({ matchedCount: 2, modifiedCount: 2 });
+    await expect(db.findMany('service_sos_contacts', {
+      filter: { userId: 'owner', isPrimary: true },
+    })).resolves.toHaveLength(0);
+    await expect(db.findMany('service_sos_contacts', {
+      filter: { userId: 'other', isPrimary: true },
+    })).resolves.toHaveLength(1);
+  });
+
   it('deletes by owner id only', async () => {
     const mine = await db.insertOne('analyses', { userId: 'a'.repeat(24) });
     const theirs = await db.insertOne('analyses', { userId: 'b'.repeat(24) });

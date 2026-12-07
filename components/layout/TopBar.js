@@ -16,6 +16,7 @@ const navItems = [
   { key: 'nav.check', href: '/check' },
   { key: 'nav.url', href: '/analyze/url' },
   { key: 'nav.image', href: '/analyze/image' },
+  { key: 'nav.services', href: '/services' },
   { key: 'nav.threats', href: '/threats' },
   { key: 'nav.learn', href: '/learn' },
 ];

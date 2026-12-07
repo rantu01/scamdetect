@@ -8,6 +8,8 @@ import {
   MessageSquareWarning,
   Image as ImageIcon,
   BookOpen,
+  Grid,
+  ShieldCheck,
 } from 'lucide-react';
 import { getCurrentUser } from '@/lib/dal';
 import * as db from '@/lib/db';
@@ -26,6 +28,15 @@ const quickActions = [
   { href: '/dashboard/history', label: 'Analysis history', icon: FileSearch },
   { href: '/dashboard/reports', label: 'Submit / view scam reports', icon: ArrowUpRight },
   { href: '/learn', label: 'Explore safety guides', icon: BookOpen },
+];
+
+const serviceQuickActions = [
+  { href: '/services/password-analyzer', label: 'Password Analyzer', icon: ShieldCheck, public: true },
+  { href: '/services/currency-calculator', label: 'Currency Calculator', icon: Link2, public: true },
+  { href: '/services/bill-tracker', label: 'Bill Tracker', icon: Grid, public: false },
+  { href: '/services/job-tracker', label: 'Job Tracker', icon: Grid, public: false },
+  { href: '/services/gov-tracker', label: 'Gov Service Tracker', icon: Grid, public: false },
+  { href: '/services/document-vault', label: 'Document Vault', icon: ShieldCheck, public: false },
 ];
 
 function formatDate(value) {
@@ -95,6 +106,28 @@ async function DashboardContent() {
       <p className="text-xs leading-relaxed text-inkfaint">
         All numbers above are counted from stored records. No sample or placeholder statistics are used.
       </p>
+
+      <section aria-labelledby="service-quick-actions">
+        <h2 id="service-quick-actions" className="eyebrow">All Services</h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {serviceQuickActions.map(({ href, label, icon: Icon, public: isPublic }) => (
+            <Link key={label} href={href} className="block">
+              <Card className="panel-hover flex flex-row items-center justify-between gap-3 p-4 text-sm font-medium">
+                <span className="flex items-center gap-3">
+                  <Icon aria-hidden="true" className="h-4 w-4 text-[var(--signal-safe)]" />
+                  {label}
+                </span>
+                {!isPublic && (
+                  <span className="text-[10px] font-mono text-blue">Member</span>
+                )}
+              </Card>
+            </Link>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-inkfaint">
+          Items marked <span className="font-mono">Member</span> require login. Visit <Link href="/services">Service Hub</Link> for the full catalog.
+        </p>
+      </section>
     </div>
   );
 }

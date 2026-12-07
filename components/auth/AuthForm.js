@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useApp } from '@/components/providers/AppProvider';
 
-export function AuthForm({ mode }) {
+export function AuthForm({ mode, next = '/dashboard' }) {
   const isRegister = mode === 'register';
   const router = useRouter();
   const { toast } = useApp();
@@ -41,7 +41,7 @@ export function AuthForm({ mode }) {
       toast(isRegister ? 'Account created. Welcome to ScamShield.' : 'Signed in successfully.', 'success');
       window.dispatchEvent(new CustomEvent('scamshield:auth-changed'));
       router.refresh();
-      router.push('/dashboard');
+      router.push(next);
     } catch {
       setError('Network error. Please try again.');
     } finally {
